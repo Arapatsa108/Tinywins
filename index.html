@@ -91,8 +91,8 @@ textarea{resize:vertical;line-height:1.4}
 .goaltxt{font-family:var(--f-display);font-weight:500;font-size:20px;line-height:1.2;min-width:0;overflow-wrap:anywhere}
 .goaltxt.done{text-decoration:line-through;opacity:.6}
 .plain{background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit;min-width:0;overflow-wrap:anywhere}
-.qt{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.qb{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 2px;border:2.5px solid var(--edge);border-radius:18px;background:var(--surface);font-family:var(--f-display);font-weight:500;font-size:13px;box-shadow:2px 2px 0 var(--shadowc)}
+.qt{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.qb{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 2px;border:2.5px solid var(--edge);border-radius:18px;background:var(--surface);font-family:var(--f-display);font-weight:500;font-size:11px;box-shadow:2px 2px 0 var(--shadowc)}
 .qb svg{width:28px;height:28px}
 .qb.on{background:var(--mint);color:#06281E}
 .strip{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
@@ -250,7 +250,7 @@ const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-const today=()=>dkey(new Date());
+let VD=null;const rt=()=>dkey(new Date());const today=()=>VD||rt();
 const addDays=(k,n)=>{const p=k.split('-').map(Number);return dkey(new Date(p[0],p[1]-1,p[2]+n))};
 const diffDays=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
 const weekStart=k=>addDays(k,-((new Date(k+'T12:00:00').getDay()+6)%7));
@@ -453,6 +453,7 @@ function reward(kind,o){
   
   showReward(T(m[0],m[1]),pts,extra,calm);
   if(calm){glow();chime()}else{confetti(o.big?'big':'small');o.big?fanfare():pling()}
+  if(o.big)setTimeout(dopa,700);
   if(level()>before)setTimeout(()=>{showReward(T('Level up! Your companion grew.','Niveau supérieur ! Ton compagnon a grandi.'),0,'',false);confetti('big')},2200);
   award('first');if(S.points>=100)award('p100');if(S.points>=500)award('p500');
   save()}
@@ -555,11 +556,11 @@ function current(){
 function openAnchor(k){
   switch(k){
     case 'checkin':go('checkin');break;case 'goal':goalSheet(null);break;
-    case 'water':case 'food':tickHabit(k);break;
+    case 'water':tickHabit(k);break;case 'food':foodSheet();break;
     case 'mood':moodSheet();break;case 'project':go('project');break;
     case 'pray':go('pray');break;case 'review':go('review');break;case 'lights':go('lights');break}}
 function notify(title){try{if(S.settings.notif&&'Notification' in window&&Notification.permission==='granted'&&document.hidden)new Notification(title,{silent:true})}catch(e){}}
-function nudgeTick(){
+function nudgeTick(){if(VD)return;
   const d=Dg(),n=nowMin(),t=today();
   for(const k of ['checkin','goal','water','food','mood','pray','lights']){
     const a=ANCH_BY(k);if(a.done(d))continue;
@@ -637,7 +638,7 @@ V.home=function(){
   const goal=g?'<div class="card"><div class="lbl">'+T('Today’s goal','Objectif du jour')+'</div><div class="goalrow"><button class="tickbtn '+(g.done?'on':'')+'" data-act="goalDone" aria-label="'+T('Mark goal done','Marquer comme fait')+'" aria-pressed="'+!!g.done+'">'+ic('check')+'</button><div class="grow" style="min-width:0"><div class="goaltxt '+(g.done?'done':'')+'">'+esc(g.text)+'</div>'+(g.parent?'<div class="small muted">'+T('Part of: ','Fait partie de : ')+esc(g.parent)+'</div>':'')+'</div><button class="icbtn" data-act="goalSheet" aria-label="'+T('Change goal','Changer d’objectif')+'">'+ic('edit')+'</button></div></div>'
     :'<div class="card"><div class="lbl">'+T('Today’s goal','Objectif du jour')+'</div><button class="btn big b-sun" data-act="goalSheet">'+ic('star')+T('Choose one small goal','Choisir un petit objectif')+'</button></div>';
   const qb=(k,icn,lbl)=>'<button class="qb '+(d[k]?'on':'')+'" data-act="tick" data-v="'+k+'" aria-pressed="'+!!d[k]+'">'+ic(icn)+'<span>'+lbl+'</span></button>';
-  const quick='<div class="qt">'+qb('vit','pill',T('Vitamins','Vitamines'))+qb('move','run',T('Move','Bouger'))+qb('water','drop',T('Water','Eau'))+qb('food','bowl',T('Food','Repas'))+'</div>';
+  const quick='<div class="qt">'+qb('vit','pill',T('Vitamins','Vitamines'))+qb('move','run',T('Move','Bouger'))+qb('water','drop',T('Water','Eau'))+qb('food','bowl',T('Food','Repas'))+qb('sun','sun',T('Sunlight','Soleil'))+'</div>';
   const nowK=cur&&cur.due?cur.a.k:'';
   const strip='<div class="strip" aria-label="'+T('Your day','Ta journée')+'">'+ANCH.map(a=>'<button class="chip '+(a.done(d)?'done':'')+' '+(a.k===nowK?'cur':'')+'" data-act="anchor" data-v="'+a.k+'">'+ic(a.icon)+'<b>'+hhmm(a.t())+'</b><span>'+T(a.short[0],a.short[1])+'</span></button>').join('')+'</div>';
   return '<div class="hello"><div class="grow"><h1>'+greet+'</h1><div class="muted">'+esc(date)+'</div></div><button class="crit" data-act="go" data-v="rewards" aria-label="'+T('Your companion','Ton compagnon')+'">'+critter(level())+'</button></div>'+
@@ -869,10 +870,10 @@ const TABS=[['home','sun',['Today','Aujourd’hui']],['project','list',['Project
 function render(){
   applyTheme();
   const f=V[view]||V.home;
-  $('#app').innerHTML=f();
+  $('#app').innerHTML=(ens(),view==='home'?dayBar():'')+f();
   const tab=TABOF[view]||'more';
   $('#tabs').innerHTML=TABS.map(t=>'<button class="tab '+(t[0]===tab?'on':'')+'" data-act="tab" data-v="'+t[0]+'" '+(t[0]===tab?'aria-current="page"':'')+'><span class="i">'+ic(t[1])+'</span>'+T(t[2][0],t[2][1])+'</button>').join('');
-  $('#fabs').innerHTML=(view==='lights'||view==='pray')?'':'<button class="fab y" data-act="startAny" aria-label="'+T('Start anywhere','Commencer n’importe où')+'">'+ic('bolt')+'</button><button class="fab c" data-act="dump" aria-label="'+T('Brain dump','Vider ma tête')+'">'+ic('plus')+'</button>';
+  $('#fabs').innerHTML=(view==='lights'||view==='pray')?'':'<button class="fab y" data-act="focus" aria-label="'+T('Focus mode','Mode focus')+'">'+ic('bolt')+'</button><button class="fab c" data-act="dump" aria-label="'+T('Brain dump','Vider ma tête')+'">'+ic('plus')+'</button>';
   paintTimer()}
 
 /* ---------- sheets ---------- */
@@ -1126,8 +1127,8 @@ setInterval(()=>{
   if(t&&t.end&&Date.now()>=t.end)timerEnd();
   paintTimer()},500);
 setInterval(()=>{if(!$('#sheet').classList.contains('open')&&!$('#nudge').classList.contains('show'))nudgeTick()},20000);
-let lastDay=today();
-setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}},60000);
+let lastDay=rt();
+setInterval(()=>{if(rt()!==lastDay){lastDay=rt();VD=null;render()}},60000);
 
 /* ---------- start ---------- */
 function start(){
@@ -1140,8 +1141,242 @@ function start(){
     sheet('<h2>'+T('Welcome to Tiny Wins','Bienvenue dans Tiny Wins')+'</h2><p>'+T('One rule here: no guilt, ever. Everything is optional and everything can be changed. A missed day just means a quiet day.','Une seule règle ici : jamais de culpabilité. Tout est facultatif et tout peut être modifié. Un jour manqué est juste un jour calme.')+'</p><p class="muted small">'+T('Your data stays on this device. Use the same page each time.','Tes données restent sur cet appareil. Utilise toujours la même page.')+'</p><button class="btn b-accent big" data-act="welcomeOk">'+T('Let’s go','C’est parti')+'</button>');
     return}
   const t=today(),sun=new Date().getDay()===0;
-  if(sun&&S.meta.sundayShown!==t){S.meta.sundayShown=t;save();go('week')}
+  if(sun&&S.meta.sundayShown!==t){S.meta.sundayShown=t;save();sundaySheet()}
   setTimeout(nudgeTick,1500)}
+/* ===== v2 add-ons ===== */
+function ens(){S.cyc=S.cyc||{on:false,tips:false,starts:[]};S.music=S.music||{cats:[{id:'boost',name:'Boost'},{id:'focus',name:'Focus'},{id:'sleep',name:'Sleep'},{id:'move',name:'Move'},{id:'dopa',name:'Dopamine'}],tracks:[]};S.longs=S.longs||[];S.affs=S.affs||'';S.sym=S.sym||{name:'',on:true}}
+ens();
+MSG.sun=[['Sunlight collected. Free energy.','Soleil capté. Énergie gratuite.']];
+const mirr=()=>'<span style="display:inline-block;transform:scaleX(-1);line-height:0">'+ic('back')+'</span>';
+function dayBar(){const n=VD?diffDays(VD,rt()):0;
+ return '<div class="row" style="justify-content:space-between;margin-bottom:10px;flex-wrap:nowrap"><button class="icbtn" data-act="dayPrev" '+(n>=7?'disabled style="opacity:.3"':'')+' aria-label="Previous day">'+ic('back')+'</button><b style="font-family:var(--f-display);text-align:center">'+(n?new Date(VD+'T12:00:00').toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'short'})+' · '+T('catching up','rattrapage'):T('Today','Aujourd’hui'))+'</b><button class="icbtn" data-act="dayNext" '+(n?'':'disabled style="opacity:.3"')+' aria-label="Next day">'+mirr()+'</button></div>'}
+const PH=[[5,'Menstrual','Menstruelle','Low energy is normal. Warmth, iron-rich food, gentle movement.','Énergie basse, c’est normal. Chaleur, aliments riches en fer, mouvement doux.'],[13,'Follicular','Folliculaire','Energy often rises. A good time to start new things.','L’énergie monte souvent. Bon moment pour démarrer.'],[16,'Ovulation','Ovulation','Many feel at their peak. Social or bold tasks may fit.','Beaucoup sont au sommet. Tâches sociales ou audacieuses possibles.'],[99,'Luteal','Lutéale','Energy may dip. Shrink tasks, add rest and protein.','L’énergie peut baisser. Réduis les tâches, ajoute repos et protéines.']];
+function cyc(){const st=(S.cyc.starts||[]).slice().sort(),t=today(),past=st.filter(k=>k<=t),last=past[past.length-1];
+ const gaps=[];for(let i=1;i<st.length;i++)gaps.push(diffDays(st[i-1],st[i]));
+ const avg=gaps.length?Math.round(mean(gaps)):null,day=last?diffDays(last,t)+1:0;
+ return{last,day,avg,next:last?addDays(last,avg||28):null,st}}
+function sl(k,v,l){return '<div class="row" style="flex-wrap:nowrap">'+(l?'<span class="small">'+l+'</span>':'')+'<input type="range" min="0" max="10" step="1" value="'+(v==null?5:v)+'" data-rk="'+k+'" class="grow" aria-label="'+k+'"><b style="min-width:48px;text-align:right">'+(v==null?'–':v)+'/10</b></div>'}
+function extras(){const d=Dg(),n=nowMin(),a=420,b=Math.max(a+60,TM('lights')),p=Math.max(0,Math.min(1,(n-a)/(b-a))),left=Math.max(0,b-n);let h='';
+ if(!VD)h+='<div class="card"><div class="lbl">'+T('Day left','Reste du jour')+'</div><div class="bar" role="img" aria-label="'+Math.round((1-p)*100)+'%"><i style="width:'+Math.round(p*100)+'%;background:var(--sun)"></i></div><div class="small muted">'+(left?T(Math.floor(left/60)+'h'+pad(left%60)+' until lights off',Math.floor(left/60)+'h'+pad(left%60)+' avant l’extinction'):T('The day is done. Rest.','Journée finie. Repos.'))+'</div></div>';
+ if(S.sym.on)h+='<div class="card stack"><div class="lbl" style="margin:0">'+esc(S.sym.name||T('My symptom','Mon symptôme'))+' · 0–10</div>'+sl('sym',d.sym)+(d.sym!=null?sl('sym2',d.sym2,T('Later','Plus tard')):'')+'</div>';
+ h+='<div class="row"><button class="btn grow" data-act="recharge">🔋 '+T('Recharge','Recharger')+'</button><button class="btn grow" data-act="startAny">🙂 '+T('Nudge','Coup de pouce')+'</button><button class="btn b-sun grow" data-act="focus">⚡ Focus</button></div>'+(d.rest?'<div class="small muted">🛌 '+T('Rest day marked. Be gentle with yourself.','Jour de repos noté. Sois doux avec toi.')+'</div>':'');
+ return h}
+const oh=V.home;V.home=function(){return oh().replace(/<\/div>$/,extras()+'</div>')};
+/* music */
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('tinywins-music',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=rej});
+const idbPut=(k,b)=>idb().then(db=>new Promise(r=>{const t=db.transaction('f','readwrite');t.objectStore('f').put(b,k);t.oncomplete=r;t.onerror=r}));
+const idbGet=k=>idb().then(db=>new Promise(r=>{const q=db.transaction('f').objectStore('f').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}));
+const idbDel=k=>idb().then(db=>{db.transaction('f','readwrite').objectStore('f').delete(k)}).catch(()=>{});
+const MA=new Audio();let mTimer=0;
+async function playTrack(t,loop,lim){
+ if(!t)return;if(t.type==='link'){window.open(t.url,'_blank','noopener');return}
+ const b=await idbGet(t.id);if(!b){toast(T('File missing on this device. Add it again.','Fichier absent de cet appareil. Ajoute-le à nouveau.'));return}
+ try{noise(false);MA.pause();if(MA.src)URL.revokeObjectURL(MA.src);MA.src=URL.createObjectURL(b);MA.loop=!!loop;await MA.play();clearTimeout(mTimer);if(lim)mTimer=setTimeout(()=>MA.pause(),lim)}catch(e){toast(T('Tap again to play','Touche à nouveau pour lancer'))}}
+const pickT=cs=>{for(const c of cs){const L=S.music.tracks.filter(t=>t.cat===c);if(L.length)return pick(L)}return null};
+function dopa(){const L=S.music.tracks.filter(t=>t.cat==='dopa'&&t.type==='file');if(L.length&&S.settings.sound)playTrack(pick(L),false,30000)}
+V.music=function(){
+ return head(T('Music','Musique'),true)+'<div class="stack"><p class="muted small">'+T('Pick files from any folder on your phone (Files app). Copies are kept inside the app. Links open in their own app. “Dopamine” songs play after big wins.','Choisis des fichiers dans n’importe quel dossier du téléphone (app Fichiers). Les copies restent dans l’appli. Les liens s’ouvrent dans leur appli. Les chansons « Dopamine » jouent après les grandes victoires.')+'</p>'+
+ '<button class="btn" data-act="mStop">'+ic('pause')+T('Stop music','Arrêter la musique')+'</button>'+
+ S.music.cats.map(c=>{const L=S.music.tracks.filter(t=>t.cat===c.id);
+  return '<div class="card stack"><div class="row" style="flex-wrap:nowrap"><h2 class="grow" style="margin:0">'+esc(c.name)+'</h2><button class="icbtn" data-act="catRen" data-id="'+c.id+'" aria-label="Rename">'+ic('edit')+'</button><button class="icbtn" data-act="catDel" data-id="'+c.id+'" aria-label="Delete">'+ic('trash')+'</button></div>'+
+  (L.length?L.map(t=>'<div class="li"><button class="btn sm" data-act="mPlay" data-id="'+t.id+'">'+ic('play')+'</button><div class="tx">'+esc(t.title)+(t.type==='link'?' 🔗':'')+'</div><button class="icbtn" style="box-shadow:none;width:40px;height:40px" data-act="mDel" data-id="'+t.id+'" aria-label="Delete">'+ic('close')+'</button></div>').join(''):'<p class="muted small" style="margin:0">'+T('Empty.','Vide.')+'</p>')+
+  '<div class="row"><label class="btn sm" for="mf-'+c.id+'" style="cursor:pointer">'+ic('plus')+T('Files','Fichiers')+'</label><input type="file" class="mfile" id="mf-'+c.id+'" data-cat="'+c.id+'" accept="audio/*" multiple style="position:absolute;left:-9999px"><button class="btn sm" data-act="mLink" data-id="'+c.id+'">'+ic('plus')+T('Link','Lien')+'</button>'+(L.length?'<button class="btn sm b-accent" data-act="mLoop" data-id="'+c.id+'">'+ic('play')+T('Loop','Boucle')+'</button>':'')+'</div></div>'}).join('')+
+ '<button class="btn big" data-act="catNew">'+ic('plus')+T('New category','Nouvelle catégorie')+'</button></div>'}
+async function addFiles(inp){const cat=inp.dataset.cat;for(const f of inp.files){const id=uid();await idbPut(id,f);S.music.tracks.push({id,cat,title:f.name.replace(/\.[^.]+$/,''),type:'file'})}inp.value='';save();render()}
+/* stuck box */
+function affList(){const l=S.affs.split('\n').map(x=>x.trim()).filter(Boolean);return l.length?l:INSP.map(x=>T(x[0],x[1]))}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=loc();u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+function breathSheet(){const t=pick(affList());sheet('<div class="calm" style="min-height:0;padding:20px"><div class="breath"><i></i><span class="br-in">'+T('breathe in','inspire')+'</span><span class="br-out">'+T('breathe out','expire')+'</span></div><p>'+esc(t)+'</p></div><div class="row"><button class="btn grow" data-act="dBreath">'+T('Another','Une autre')+'</button><button class="btn b-accent grow" data-act="closeSheet">'+T('Better','Mieux')+'</button></div>');say(t)}
+/* long projects */
+V.longs=function(){return head(T('Long projects','Grands projets'),true)+'<div class="stack">'+S.longs.map(l=>{const p=Math.min(100,Math.floor(l.cur/l.target*100));
+ return '<div class="card stack"><div class="row" style="flex-wrap:nowrap"><h2 class="grow" style="margin:0">'+esc(l.name)+'</h2><button class="icbtn" data-act="lgDel" data-id="'+l.id+'" aria-label="Delete">'+ic('trash')+'</button></div><div class="bigstat">'+p+'%</div><div class="bar"><i style="width:'+p+'%"></i></div><div class="small muted">'+num(l.cur)+' / '+num(l.target)+' '+esc(l.unit||'')+'</div><div class="row"><button class="btn sm" data-act="lgAdd" data-id="'+l.id+'" data-v="1">+1%</button><button class="btn sm" data-act="lgAdd" data-id="'+l.id+'" data-v="5">+5%</button><button class="btn sm" data-act="lgCustom" data-id="'+l.id+'">+ '+esc(l.unit||T('amount','quantité'))+'</button></div></div>'}).join('')+'<button class="btn b-accent big" data-act="lgNew">'+ic('plus')+T('New long project','Nouveau grand projet')+'</button></div>'};
+function lgBump(id,units){const l=S.longs.find(x=>x.id===id);if(!l)return;const b=Math.floor(l.cur/l.target*100);l.cur=Math.round(Math.min(l.target,Math.max(0,l.cur+units))*100)/100;const a=Math.floor(l.cur/l.target*100);save();
+ const m=[25,50,75,100].filter(x=>b<x&&a>=x).pop();if(m)reward('project',{pts:m===100?80:30,big:true,extra:l.name+' · '+m+'%'});else toast(a+'%');render()}
+/* calendar */
+V.cal=function(){const t=rt(),ws=addDays(weekStart(t),-28),C=cyc();let g='';
+ for(let i=0;i<35;i++){const k=addDays(ws,i),d=Dg(k),mv=[d.mood,d.mood2].filter(x=>x!=null),f=mv.length?FACES[Math.round(mean(mv))-1]:'';
+  g+='<div style="border:2px solid var(--edge);border-radius:10px;padding:2px;min-height:54px;font-size:11px;background:'+(d.rest?'var(--soft)':'var(--surface)')+(k===t?';outline:3px solid var(--sky)':'')+(k>t?';opacity:.4':'')+'"><b>'+Number(k.slice(8))+'</b><div style="font-size:14px">'+f+(d.rest?'🛌':'')+((S.cyc.starts||[]).includes(k)?'🔴':d.leak>0?'🩸':'')+'</div></div>'}
+ const bars=[];for(let i=13;i>=0;i--){const d=Dg(addDays(t,-i)),v=d.sym2!=null&&d.sym!=null?(d.sym+d.sym2)/2:d.sym;bars.push('<div class="mcol"><div class="mbar" style="height:70px"><i style="height:'+(v==null?0:v*10)+'%;background:var(--coral)"></i></div><span class="small muted">'+(v==null?'':Math.round(v))+'</span></div>')}
+ return head(T('Calendar','Calendrier'),true)+'<div class="stack"><div class="card"><div class="small muted" style="margin-bottom:6px">🛌 '+T('rest day','repos')+' · 🔴 '+T('period start','début des règles')+' · 🩸 '+T('flow','flux')+'</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px">'+g+'</div></div>'+
+ (S.sym.on?'<div class="card"><h2>'+esc(S.sym.name||T('My symptom','Mon symptôme'))+' · 14 '+T('days','jours')+'</h2><div class="row" style="flex-wrap:nowrap;align-items:flex-end;gap:2px">'+bars.join('')+'</div></div>':'')+
+ (S.cyc.on?'<div class="card soft flat"><h2>'+T('Cycles','Cycles')+'</h2><p>'+T('Average length: ','Durée moyenne : ')+(C.avg?C.avg+' '+T('days','jours'):'–')+'</p>'+C.st.slice(-6).reverse().map(k=>'<div class="small">'+new Date(k+'T12:00:00').toLocaleDateString(loc(),{day:'numeric',month:'long',year:'numeric'})+'</div>').join('')+'</div>':'')+'</div>'};
+V.opts=function(){const tg=(a,k,l)=>'<button class="tog" data-act="'+a+'" aria-pressed="'+!!k+'"><span class="grow"><b>'+l+'</b></span><span class="sw"></span></button>';
+ return head(T('Tracking options','Options de suivi'),true)+'<div class="stack"><div class="card"><h2>'+T('Symptom','Symptôme')+'</h2>'+tg('symOn',S.sym.on,T('Track it daily','Suivre chaque jour'))+'<div style="height:8px"></div><input type="text" data-v2="sn" value="'+esc(S.sym.name)+'" placeholder="'+T('Name (e.g. brain fog)','Nom (ex. brouillard mental)')+'"></div>'+
+ '<div class="card"><h2>'+T('Cycle tracker','Suivi du cycle')+'</h2>'+tg('cycOn',S.cyc.on,T('Enable','Activer'))+tg('cycTips',S.cyc.tips,T('Gentle energy tips by phase','Conseils d’énergie par phase'))+'</div>'+
+ '<div class="card"><h2>'+T('Affirmations','Affirmations')+'</h2><p class="muted small">'+T('One per line. Read aloud in “Stuck → Reset breath”.','Une par ligne. Lues à voix haute dans « Bloqué → Respirer ».')+'</p><textarea rows="6" data-v2="af">'+esc(S.affs)+'</textarea><div style="height:8px"></div><label class="btn sm" for="afile" style="cursor:pointer">'+T('Load a .txt file','Charger un .txt')+'</label><input type="file" id="afile" accept=".txt,text/plain" style="position:absolute;left:-9999px"></div></div>'};
+/* sunday + postcard */
+function sundaySheet(){const ws=weekStart(today()),nk=addDays(ws,7),un=wgGet(ws).filter(g=>!g.done),nx=wgGet(nk);
+ sheet('<h2>'+T('Sunday planning','Planning du dimanche')+'</h2>'+(un.length?'<div class="lbl">'+T('Unfinished: tap to carry over','Non finis : touche pour reporter')+'</div>'+un.map(g=>'<button class="btn sm" style="justify-content:flex-start;text-align:left" data-act="sunCarry" data-g="'+g.id+'">'+ic('plus')+esc(g.text)+'</button>').join(''):'<p class="small">'+T('Nothing left over. Lovely.','Rien en retard. Super.')+'</p>')+
+ '<div class="lbl">'+T('Next week','Semaine prochaine')+' ('+nx.length+'/3)</div>'+nx.map(g=>'<div class="card flat" style="padding:10px"><b>'+esc(g.text)+'</b><div class="small muted">'+(g.steps||[]).length+' '+T('steps','étapes')+'</div><button class="btn sm" data-act="sunSteps" data-g="'+g.id+'">'+ic('plus')+T('Break down','Découper')+'</button></div>').join('')+
+ (nx.length<3?'<button class="btn b-sun" data-act="sunAdd">'+ic('star')+T('New goal','Nouvel objectif')+'</button>':'')+'<button class="btn b-accent big" data-act="closeSheet">'+T('Planned','Planifié')+'</button>')}
+function postcard(){const ws=weekStart(today()),c=document.createElement('canvas');c.width=800;c.height=1000;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,1000);g.addColorStop(0,'#7258FF');g.addColorStop(1,'#FF5C6E');x.fillStyle=g;x.fillRect(0,0,800,1000);
+ const ds=[0,1,2,3,4,5,6].map(i=>Dg(addDays(ws,i))),cn=f=>ds.filter(f).length;
+ const rows=[[T('Reading days','Jours de lecture'),cn(d=>d.pray)],[T('Moved','Jours actifs'),cn(d=>d.move)],[T('Vitamins','Vitamines'),cn(d=>d.vit)],[T('Sunlight','Soleil'),cn(d=>d.sun)],[T('Goals done','Objectifs faits'),cn(d=>d.goal&&d.goal.done)],[T('Project steps','Étapes'),ds.reduce((a,d)=>a+(d.steps||0),0)],[T('Rest days','Jours de repos'),cn(d=>d.rest)]];
+ x.fillStyle='#fff';x.textAlign='center';x.font='700 56px sans-serif';x.fillText('Tiny Wins',400,120);x.font='28px sans-serif';x.fillText(new Date(ws+'T12:00:00').toLocaleDateString(loc(),{day:'numeric',month:'long'})+' →',400,170);
+ rows.forEach((r,i)=>{x.textAlign='left';x.font='34px sans-serif';x.fillText(r[0],80,290+i*90);x.textAlign='right';x.font='700 46px sans-serif';x.fillText(String(r[1]),720,290+i*90)});
+ x.textAlign='center';x.font='italic 32px sans-serif';x.fillText(T('You showed up. That counts.','Tu es venu. Ça compte.'),400,930);
+ c.toBlob(b=>{const f=new File([b],'tiny-wins.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else{const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='tiny-wins.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}})}
+const ow=V.week;V.week=function(){return ow().replace(/<\/div>$/,'<div class="row"><button class="btn grow" data-act="sunOpen">'+ic('star')+T('Plan next week','Planifier la semaine')+'</button><button class="btn grow" data-act="postcard">'+ic('gift')+T('Weekly postcard','Carte de la semaine')+'</button></div></div>')};
+const om=V.more;V.more=function(){const mi=(v,i,t)=>'<button class="mi" data-act="go" data-v="'+v+'">'+ic(i)+t+'</button>';
+ return om().replace('<div class="menu">','<div class="menu">'+mi('cal','chart',T('Calendar','Calendrier'))+mi('music','beads',T('Music','Musique'))+mi('longs','flame',T('Long projects','Grands projets'))+mi('opts','gear',T('Tracking options','Options de suivi')))};
+Object.assign(BACK,{cal:'more',music:'more',longs:'more',opts:'more'});
+/* actions */
+Object.assign(acts,{
+ dayPrev:()=>{const n=VD?diffDays(VD,rt()):0;if(n>=7)return;VD=addDays(VD||rt(),-1);render()},
+ dayNext:()=>{if(!VD)return;VD=addDays(VD,1);if(VD>=rt())VD=null;render()},
+ rest:()=>{const d=D();d.rest=!d.rest;save();toast(d.rest?T('Resting is allowed. Marked.','Se reposer est permis. Noté.'):T('Unmarked','Retiré'));render()},
+ periodStart:()=>{const a=S.cyc.starts,k=today(),i=a.indexOf(k);if(i>=0)a.splice(i,1);else a.push(k);save();render()},
+ leak:el=>{D().leak=Number(el.dataset.v);save();render()},
+ pads:()=>ask({title:T('How many used today?','Combien aujourd’hui ?'),num:true,mic:false,value:String(Dg().pads||0),onOk:v=>{D().pads=Math.max(0,Math.round(Number(v))||0);save();closeSheet();render()}}),
+ symOn:()=>{S.sym.on=!S.sym.on;save();render()},cycOn:()=>{S.cyc.on=!S.cyc.on;save();render()},cycTips:()=>{S.cyc.tips=!S.cyc.tips;save();render()},
+ doom:()=>sheet('<h2>'+T('Stuck? Pick one.','Bloqué ? Choisis.')+'</h2><button class="btn big" data-act="dMove">'+ic('run')+T('Move','Bouger')+'</button><button class="btn big" data-act="dDrink">'+ic('drop')+T('Drink','Boire')+'</button><button class="btn big" data-act="dBreath">'+ic('sparkle')+T('Reset breath','Respirer')+'</button>'),
+ dMove:()=>{const t=pickT(['move','dopa','boost']);sheet('<h2>'+T('Move until the song ends','Bouge jusqu’à la fin du morceau')+'</h2>'+(t?'<p>'+esc(t.title)+'</p><button class="btn b-accent big" data-act="mPlay" data-id="'+t.id+'" data-once="1">'+ic('play')+T('Play and move','Lancer et bouger')+'</button><button class="btn" data-act="dMove">'+T('Another song','Autre morceau')+'</button>':'<p class="muted">'+T('Add songs to “Move” in Music. For now: stand up, shake it out for one minute.','Ajoute des morceaux dans « Move » (Musique). En attendant : lève-toi, secoue-toi une minute.')+'</p><button class="btn" data-act="go" data-v="music">'+T('Open Music','Ouvrir Musique')+'</button>'))},
+ dDrink:()=>sheet('<h2>'+T('What sounds good?','Qu’est-ce qui te ferait du bien ?')+'</h2>'+[['🍵',T('Herbal tea','Tisane')],['💧',T('Water','Eau')],['🍲',T('Soup','Soupe')]].map(x=>'<button class="btn big" data-act="drank">'+x[0]+' '+x[1]+'</button>').join('')),
+ drank:()=>{if(!Dg().water)tickHabit('water');else toast(T('Enjoy it.','Savoure.'));closeSheet()},
+ dBreath:()=>breathSheet(),
+ hfOk:()=>{if(!Dg().water)tickHabit('water');closeSheet()},
+ mPlay:el=>playTrack(S.music.tracks.find(t=>t.id===el.dataset.id),!el.dataset.once),
+ mStop:()=>{MA.pause()},
+ mLoop:el=>playTrack(pick(S.music.tracks.filter(t=>t.cat===el.dataset.id)),true),
+ mDel:el=>{S.music.tracks=S.music.tracks.filter(t=>t.id!==el.dataset.id);idbDel(el.dataset.id);save();render()},
+ mLink:el=>ask({title:T('Paste a link','Colle un lien'),sub:'YouTube, Spotify…',ph:'https://',mic:false,onOk:v=>{v=v.trim();if(!/^https?:\/\//.test(v))return toast(T('Needs to start with https://','Doit commencer par https://'));S.music.tracks.push({id:uid(),cat:el.dataset.id,title:v.replace(/^https?:\/\/(www\.)?/,'').slice(0,40),type:'link',url:v});save();closeSheet();render()}}),
+ catNew:()=>ask({title:T('Category name','Nom de la catégorie'),mic:false,onOk:v=>{if(v.trim()){S.music.cats.push({id:uid(),name:v.trim()});save()}closeSheet();render()}}),
+ catRen:el=>{const c=S.music.cats.find(x=>x.id===el.dataset.id);ask({title:T('Rename','Renommer'),value:c.name,mic:false,onOk:v=>{if(v.trim()){c.name=v.trim();save()}closeSheet();render()}})},
+ catDel:el=>{const id=el.dataset.id;S.music.tracks.filter(t=>t.cat===id).forEach(t=>idbDel(t.id));S.music.tracks=S.music.tracks.filter(t=>t.cat!==id);S.music.cats=S.music.cats.filter(c=>c.id!==id);save();render()},
+ lgNew:()=>ask({title:T('Project name','Nom du projet'),ph:T('Write my book','Écrire mon livre'),onOk:n=>{n=n.trim();if(!n)return;ask({title:T('Target? (optional)','Objectif chiffré ? (facultatif)'),sub:T('e.g. 300 pages. Empty = 100%.','ex. 300 pages. Vide = 100 %.'),value:'100',mic:false,onOk:v=>{const m=String(v).trim().match(/^(\d+)\s*(.*)$/);S.longs.push({id:uid(),name:n,target:m?Math.max(1,+m[1]):100,unit:m?m[2]:'%',cur:0});save();closeSheet();render()}})}}),
+ lgDel:el=>{S.longs=S.longs.filter(x=>x.id!==el.dataset.id);save();render()},
+ lgAdd:el=>{const l=S.longs.find(x=>x.id===el.dataset.id);if(l)lgBump(l.id,l.target*Number(el.dataset.v)/100)},
+ lgCustom:el=>ask({title:T('How much?','Combien ?'),num:true,mic:false,onOk:v=>{const n=Number(v);if(n){closeSheet();lgBump(el.dataset.id,n)}}}),
+ sunOpen:()=>sundaySheet(),
+ sunCarry:el=>{const ws=weekStart(today()),nk=addDays(ws,7),g=wgFind(ws,el.dataset.g),L=wgList(nk);if(!g)return;if(L.length>=3){toast(T('Next week is full (3).','Semaine prochaine pleine (3).'));return}L.push({id:uid(),text:g.text,done:false,steps:(g.steps||[]).filter(s=>!s.done).map(s=>({id:uid(),text:s.text,done:false}))});save();sundaySheet()},
+ sunAdd:()=>ask({title:T('A goal for next week','Un objectif pour la semaine prochaine'),onOk:v=>{v=v.trim();const L=wgList(addDays(weekStart(today()),7));if(v&&L.length<3){L.push({id:uid(),text:v,done:false});save()}sundaySheet()}}),
+ sunSteps:el=>wgStepAsk(addDays(weekStart(today()),7),el.dataset.g,sundaySheet),
+ postcard:()=>postcard()});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.rk){D()[t.dataset.rk]=+t.value;save();render()}
+ else if(t.dataset.v2==='sn'){S.sym.name=t.value.trim();save();toast(T('Saved','Enregistré'))}
+ else if(t.dataset.v2==='af'){S.affs=t.value;save();toast(T('Saved','Enregistré'))}
+ else if(t.id==='afile'&&t.files[0]){const r=new FileReader();r.onload=()=>{S.affs=String(r.result||'');save();render()};r.readAsText(t.files[0])}
+ else if(t.classList&&t.classList.contains('mfile'))addFiles(t)});
+let fs=0;setInterval(()=>{const t=S.meta.timer,p=Dg().project,on=!VD&&((t&&t.end)||(view==='project'&&p&&!p.editing&&p.steps.some(s=>!s.done)));if(!on){fs=0;return}fs=fs||Date.now();if(Date.now()-fs>=5400000){fs=0;chime();sheet('<h2>'+T('90 minutes in. Water + stretch?','90 minutes. Eau + étirements ?')+'</h2><div class="row"><button class="btn b-accent grow" data-act="hfOk">'+T('Done, back to it','Fait, je reprends')+'</button><button class="btn grow" data-act="closeSheet">'+T('Later','Plus tard')+'</button></div>')}},30000);
+
+/* ===== v3 add-ons ===== */
+function ens(){S.cyc=S.cyc||{on:false,tips:false,starts:[]};S.music=S.music||{cats:[{id:'boost',name:'Boost'},{id:'focus',name:'Focus'},{id:'sleep',name:'Sleep'},{id:'move',name:'Move'},{id:'dopa',name:'Dopamine'}],tracks:[]};S.longs=S.longs||[];S.affs=S.affs||'';S.sym=S.sym||{name:'',on:true};
+ if(!S.music.cats.some(c=>c.id==='gentle'))S.music.cats.push({id:'gentle',name:'Gentle'});
+ if(!S.bookSeed){S.bookSeed=1;if(!S.longs.length)S.longs.push({id:uid(),type:'book',name:T('My book','Mon livre'),target:300,cur:0,line:0,ch:[]})}}
+ens();
+{const st=document.createElement('style');st.textContent='.hearts{position:relative;height:130px;overflow:hidden}.hrt{position:absolute;bottom:-20px;opacity:0;animation:hfl 6s ease-in infinite}@keyframes hfl{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-160px);opacity:0}}';document.head.appendChild(st)}
+TABOF.focus='project';BACK.focus='home';
+/* food + glasses */
+function foodSheet(){const f=ui.fd=ui.fd||{v:0,p:0,g:0},ok=f.v&&f.p&&f.g,d=Dg();
+ sheet('<h2>🍽️ '+T('How was it?','C’était comment ?')+'</h2><p class="small muted">'+T('5 stars: at least 2 veggies, protein, no gluten.','5 étoiles : 2 légumes minimum, protéines, sans gluten.')+'</p><div class="chips">'+[['v',T('2+ veggies','2+ légumes')],['p',T('Protein','Protéines')],['g',T('No gluten','Sans gluten')]].map(x=>'<button class="chp '+(f[x[0]]?'on':'')+'" data-act="fdT" data-v="'+x[0]+'">'+x[1]+'</button>').join('')+'</div><div class="faces">'+[1,2,3,4,5].map(n=>'<button class="face" style="font-size:18px;'+(n===5&&!ok?'opacity:.35':'')+'" data-act="fdS" data-v="'+n+'">'+n+'★</button>').join('')+'</div>'+(d.food?'<button class="btn sm b-ghost" data-act="fdOff">'+T('Remove today’s food tick','Retirer la coche repas')+'</button>':''))}
+function addGlass(n){const d=D();if(!d.water&&n>0){tickHabit('water');D().glass=1;save();return}d.glass=Math.max(0,(d.glass||(d.water?1:0))+n);save();if(d.glass===0&&d.water)tickHabit('water');else render()}
+function glassSheet(){const d=Dg(),g=d.glass||(d.water?1:0);if(!g){closeSheet();return}sheet('<h2>💧 '+g+' '+T('glasses today','verres aujourd’hui')+'</h2><div class="row"><button class="btn b-accent grow big" data-act="glass" data-v="1">+1</button><button class="btn grow big" data-act="glass" data-v="-1">−1</button></div>')}
+const ot=acts.tick;
+/* recharge */
+function rechargeSheet(){const d=Dg(),ess=[['food','🍽️',T('Ate','Mangé')],['water','💧',T('Drank','Bu')],['vit','💊',T('Vitamins','Vitamines')],['move','🏃',T('Moved','Bougé')],['prot','🥚',T('Protein','Protéines')],['sun','☀️',T('Sunlight','Soleil')]].filter(x=>!d[x[0]]);
+ sheet('<h2>🔋 '+T('Quick check-up','Petit bilan')+'</h2>'+(ess.length?'<p class="muted small">'+T('Not ticked yet. Tap what you already did:','Pas encore coché. Touche ce que tu as déjà fait :')+'</p><div class="row">'+ess.map(x=>'<button class="btn sm" data-act="rcTick" data-v="'+x[0]+'">'+x[1]+' '+x[2]+'</button>').join('')+'</div>':'<p>✅ '+T('All the basics are ticked. Well done.','Toutes les bases sont cochées. Bravo.')+'</p>')+
+ '<div class="lbl" style="margin-top:6px">'+T('Or recharge:','Ou recharge-toi :')+'</div><button class="btn big" data-act="dMove">'+ic('run')+T('Move','Bouger')+'</button><button class="btn big" data-act="dDrink">'+ic('drop')+T('Drink','Boire')+'</button><button class="btn big" data-act="dBreath">'+ic('sparkle')+T('Reset breath','Respirer')+'</button><button class="btn b-ghost" data-act="restDay">🛌 '+T('Do nothing today','Ne rien faire aujourd’hui')+'</button>')}
+/* focus */
+function focusPick(){const L=S.longs;
+ sheet('<h2>⚡ '+T('Focus on…','Se concentrer sur…')+'</h2>'+(L.length?L.map(l=>'<button class="btn" style="justify-content:space-between" data-act="focusGo" data-id="'+l.id+'"><span>'+(l.type==='book'?'📖 ':'')+esc(l.name)+'</span><b>'+Math.min(100,Math.floor(l.cur/l.target*100))+'%</b></button>').join(''):'<p class="muted">'+T('Create a long project first.','Crée d’abord un grand projet.')+'</p><button class="btn b-accent" data-act="go" data-v="longs">'+T('Open long projects','Ouvrir les grands projets')+'</button>')+
+ '<button class="tog" data-act="focusMus" aria-pressed="'+!!S.meta.fmus+'"><span class="grow"><b>🎧 '+T('Play my focus music','Lancer ma musique de focus')+'</b></span><span class="sw"></span></button>')}
+V.focus=function(){const l=S.longs.find(x=>x.id===ui.fp);if(!l)return head('⚡ Focus',true);const ref='f:'+l.id,t=timerFor('proj',ref),run=t&&t.end;
+ return '<div class="top"><h1>⚡ '+esc(l.name)+'</h1><button class="icbtn" data-act="focusExit" aria-label="Close">'+ic('close')+'</button></div><div class="stack"><div class="card stack" style="text-align:center">'+timerBlock('proj',ref,25*60000)+'<div class="row" style="justify-content:center">'+(t?'<button class="btn '+(run?'':'b-accent')+'" data-act="tpause">'+ic(run?'pause':'play')+(run?T('Pause','Pause'):T('Resume','Reprendre'))+'</button><button class="btn b-ghost" data-act="fCancel">'+T('Stop','Arrêter')+'</button>':'<button class="btn b-accent" data-act="fStart" data-v="25">'+ic('play')+'25 min</button><button class="btn" data-act="fStart" data-v="45">45 min</button><button class="btn" data-act="fStart" data-v="90">90 min</button>')+'<button class="btn" data-act="fMusic">🎧</button></div></div>'+lcard(l)+'</div>'};
+/* hearts + rest */
+function restSheet(){const hs=[...Array(14)].map((_,i)=>'<span class="hrt" style="left:'+(Math.random()*92).toFixed(0)+'%;font-size:'+(16+Math.random()*16).toFixed(0)+'px;animation-delay:'+(Math.random()*6).toFixed(1)+'s">'+pick(['💗','💖','🤍','💜'])+'</span>').join(''),L=S.music.tracks.filter(t=>t.cat==='gentle'||t.cat==='sleep');
+ sheet('<div class="calmcard" style="text-align:center"><div class="hearts">'+hs+'</div><p style="font-family:var(--f-calm);font-size:24px;font-style:italic">'+T('Today is a rest day. You are not behind. You are allowed to just be. Thank you for listening to your body.','Aujourd’hui est un jour de repos. Tu n’es pas en retard. Tu as le droit d’être, simplement. Merci d’écouter ton corps.')+' 💗</p></div><div class="lbl">🎵 '+T('Something gentle?','Quelque chose de doux ?')+'</div>'+(L.length?L.map(t=>'<button class="btn" data-act="mPlay" data-id="'+t.id+'">'+ic('play')+esc(t.title)+'</button>').join(''):'<p class="muted small">'+T('Add songs to “Gentle” or “Sleep” in Music.','Ajoute des morceaux dans « Gentle » ou « Sleep » (Musique).')+'</p>')+'<button class="btn b-accent big" data-act="closeSheet">'+T('Rest well','Repose-toi bien')+'</button><button class="btn sm b-ghost" data-act="restOff">'+T('Unmark this day','Retirer ce jour')+'</button>')}
+/* long projects + books */
+const chs=l=>{const c=(l.ch||[]).slice().sort((a,b)=>a.s-b.s);return c.map((x,i)=>({id:x.id,n:x.n,s:x.s,e:i<c.length-1?c[i+1].s-1:l.target}))};
+function lcard(l){const book=l.type==='book',p=Math.min(100,Math.floor(l.cur/l.target*100)),id=' data-id="'+l.id+'"';
+ let h='<div class="card stack"><div class="row" style="flex-wrap:nowrap"><h2 class="grow" style="margin:0">'+(book?'📖 ':'')+esc(l.name)+'</h2><button class="icbtn" data-act="lgDel"'+id+' aria-label="Delete">'+ic('trash')+'</button></div><div class="bigstat">'+p+'%</div><div class="bar"><i style="width:'+p+'%"></i></div>';
+ if(book){const c=chs(l),cu=c.find(x=>x.e>l.cur),left=c.filter(x=>x.e>l.cur).length;
+  h+='<div>'+T('Page ','Page ')+l.cur+(l.line?T(', line ',', ligne ')+l.line:'')+' / '+l.target+'</div><div class="small muted">'+(l.target-l.cur)+T(' pages left',' pages restantes')+'</div>'+
+  (cu?'<div class="small"><b>'+esc(cu.n)+'</b> · '+(cu.e-l.cur)+T(' pages to its end · ',' pages avant sa fin · ')+left+T(' chapters left',' chapitres restants')+'</div>':'<div class="small muted">'+(c.length?T('All chapters done!','Tous les chapitres sont finis !'):T('Add chapters to see what is left.','Ajoute des chapitres pour voir le reste.'))+'</div>')+
+  '<div class="row"><button class="btn sm b-accent" data-act="bkAt"'+id+'>📍 '+T('I’m at…','J’en suis à…')+'</button><button class="btn sm" data-act="bkPlus"'+id+'>+ '+T('pages','pages')+'</button><button class="btn sm" data-act="lgAdd"'+id+' data-v="1">+1%</button><button class="btn sm" data-act="bkCh"'+id+'>📑 '+T('Chapters','Chapitres')+'</button></div>'}
+ else h+='<div class="small muted">'+num(l.cur)+' / '+num(l.target)+' '+esc(l.unit||'')+'</div><div class="row"><button class="btn sm" data-act="lgAdd"'+id+' data-v="1">+1%</button><button class="btn sm" data-act="lgAdd"'+id+' data-v="5">+5%</button><button class="btn sm" data-act="lgCustom"'+id+'>+ '+esc(l.unit||T('amount','quantité'))+'</button></div>';
+ return h+'</div>'}
+V.longs=function(){return head(T('Long projects','Grands projets'),true)+'<div class="stack">'+S.longs.map(lcard).join('')+'<button class="btn b-accent big" data-act="lgNew">'+ic('plus')+T('New long project','Nouveau grand projet')+'</button></div>'};
+function lgBump(id,units){const l=S.longs.find(x=>x.id===id);if(!l)return;if(l.type==='book')return bump2(id,l.cur+Math.ceil(units));
+ const b=Math.floor(l.cur/l.target*100);l.cur=Math.round(Math.min(l.target,Math.max(0,l.cur+units))*100)/100;const a=Math.floor(l.cur/l.target*100);save();
+ const m=[25,50,75,100].filter(x=>b<x&&a>=x).pop();if(m)reward('project',{pts:m===100?80:30,big:true,extra:l.name+' · '+m+'%'});else toast(a+'%');render()}
+function bump2(id,to,line){const l=S.longs.find(x=>x.id===id);if(!l)return;const old=l.cur,dn=chs(l).filter(c=>c.e>old&&c.e<=to);l.cur=Math.max(0,Math.min(l.target,Math.round(to)));if(line!=null)l.line=line;save();
+ if(l.cur>=l.target&&old<l.target)reward('project',{pts:100,big:true,extra:l.name+' ✓'});else if(dn.length)reward('project',{pts:40,big:true,extra:'📖 '+dn[dn.length-1].n});else toast(T('Page ','Page ')+l.cur);render()}
+function chSheet(id){const l=S.longs.find(x=>x.id===id);if(!l)return;
+ sheet('<h2>📑 '+T('Chapters','Chapitres')+'</h2><p class="muted small">'+T('Tap one to rename or change its first page. Empty name removes it.','Touche pour renommer ou changer sa première page. Nom vide = supprimer.')+'</p>'+chs(l).map(c=>'<button class="btn sm" style="justify-content:space-between" data-act="chEdit" data-l="'+id+'" data-id="'+c.id+'"><span>'+esc(c.n)+'</span><span>p.'+c.s+'</span></button>').join('')+'<button class="btn b-accent" data-act="chAdd" data-l="'+id+'">'+ic('plus')+T('Add a chapter','Ajouter un chapitre')+'</button>')}
+function chAsk(l,c){ask({title:T('Chapter name','Nom du chapitre'),value:c?c.n:T('Chapter ','Chapitre ')+((l.ch||[]).length+1),mic:false,onOk:n=>{n=n.trim();if(!n){if(c)l.ch=l.ch.filter(x=>x!==c);save();chSheet(l.id);return}
+ ask({title:T('First page of this chapter','Première page du chapitre'),num:true,mic:false,value:String(c?c.s:l.cur+1),onOk:v=>{const s=Math.max(1,Math.round(Number(v))||1);if(c){c.n=n;c.s=s}else(l.ch=l.ch||[]).push({id:uid(),n:n,s:s});save();chSheet(l.id)}})}})}
+/* calendar */
+V.cal=function(){const t=rt(),ws=addDays(weekStart(t),-28),C=cyc(),hc=S.cyc.on&&!S.cyc.hide;let g='';
+ for(let i=0;i<35;i++){const k=addDays(ws,i),d=Dg(k),mv=[d.mood,d.mood2].filter(x=>x!=null),f=mv.length?FACES[Math.round(mean(mv))-1]:'',ms=d.meals||[],av=ms.length?Math.round(mean(ms)*10)/10:null,gl=d.glass||(d.water?1:0);
+  g+='<div style="border:2px solid var(--edge);border-radius:10px;padding:2px;min-height:68px;font-size:11px;background:'+(d.rest?'var(--soft)':'var(--surface)')+(k===t?';outline:3px solid var(--sky)':'')+(k>t?';opacity:.4':'')+'"><b>'+Number(k.slice(8))+'</b><div style="font-size:13px">'+f+(d.rest?'🛌':'')+(hc?((S.cyc.starts||[]).includes(k)?'🔴':d.cups>0?'🩸'+d.cups:''):'')+'</div><div style="font-size:10px">'+(av!=null?'🍽'+av+'★ ':'')+(gl?'💧'+gl:'')+'</div><div style="font-size:10px">'+(d.prot?'🥚':'')+(d.move?'🏃':'')+(d.vit?'💊':'')+(d.sun?'☀️':'')+(d.steps>0?'✅':'')+'</div></div>'}
+ const bars=[];for(let i=13;i>=0;i--){const d=Dg(addDays(t,-i)),v=d.sym2!=null&&d.sym!=null?(d.sym+d.sym2)/2:d.sym;bars.push('<div class="mcol"><div class="mbar" style="height:70px"><i style="height:'+(v==null?0:v*10)+'%;background:var(--coral)"></i></div><span class="small muted">'+(v==null?'':Math.round(v))+'</span></div>')}
+ return head(T('Calendar and progress','Calendrier et progrès'),true)+'<div class="stack"><div class="card"><div class="small muted" style="margin-bottom:6px">🛌 '+T('rest','repos')+' · 🍽 '+T('food stars','étoiles repas')+' · 💧 '+T('glasses','verres')+' · 🏃 💊 ☀️ ✅'+(hc?' · 🔴 🩸':'')+'</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px">'+g+'</div>'+(S.cyc.on?'<div style="height:8px"></div><button class="btn sm" data-act="cycHide">'+(S.cyc.hide?T('Show cycle data','Afficher le cycle'):T('Hide cycle data','Masquer le cycle'))+'</button>':'')+'</div>'+
+ (S.sym.on?'<div class="card"><h2>'+esc(S.sym.name||T('My symptom','Mon symptôme'))+' · 14 '+T('days','jours')+'</h2><div class="row" style="flex-wrap:nowrap;align-items:flex-end;gap:2px">'+bars.join('')+'</div></div>':'')+
+ (hc?'<div class="card soft flat"><h2>'+T('Cycles','Cycles')+'</h2><p>'+T('Average length: ','Durée moyenne : ')+(C.avg?C.avg+' '+T('days','jours'):'–')+'</p>'+C.st.slice(-6).reverse().map(k=>'<div class="small">'+new Date(k+'T12:00:00').toLocaleDateString(loc(),{day:'numeric',month:'long',year:'numeric'})+'</div>').join('')+'</div>':'')+
+ '<div class="card soft flat">'+insights().map(x=>'<p>'+esc(x)+'</p>').join('')+'</div></div>'};
+V.history=function(){return V.cal()};
+const om2=V.more;V.more=function(){return om2().replace(/<button class="mi" data-act="go" data-v="history">.*?<\/button>/,'')};
+Object.assign(acts,{
+ tick:el=>{const k=el.dataset.v,d=Dg();if(k==='food')return foodSheet();if(k==='water'&&d.water)return glassSheet();const was=!!d[k];ot(el);if(k==='water'&&!was){D().glass=1;save()}},
+ fdT:el=>{const f=ui.fd=ui.fd||{v:0,p:0,g:0};f[el.dataset.v]=f[el.dataset.v]?0:1;foodSheet()},
+ fdS:el=>{const n=Number(el.dataset.v),f=ui.fd||{};if(n===5&&!(f.v&&f.p&&f.g)){toast(T('5 stars needs 2 veggies, protein and no gluten','5 étoiles : 2 légumes, protéines, sans gluten'));return}const d=D();(d.meals=d.meals||[]).push(n);ui.fd=null;closeSheet();if(!d.food)tickHabit('food');else{save();toast('★'.repeat(n));render()}},
+ fdOff:()=>{const d=D();d.meals=[];ui.fd=null;closeSheet();if(d.food)tickHabit('food')},
+ glass:el=>{addGlass(Number(el.dataset.v));glassSheet()},
+ drank:()=>{addGlass(1);closeSheet()},
+ recharge:()=>rechargeSheet(),
+ rcTick:el=>{const k=el.dataset.v;if(k==='food')return foodSheet();tickHabit(k);rechargeSheet()},
+ focus:()=>focusPick(),
+ focusMus:()=>{S.meta.fmus=!S.meta.fmus;save();focusPick()},
+ focusGo:el=>{ui.fp=el.dataset.id;closeSheet();if(S.meta.fmus)playTrack(pickT(['focus']),true);go('focus')},
+ focusExit:()=>{const t=S.meta.timer;if(t&&t.end)timerToggle();go('home')},
+ fStart:el=>{timerStart('proj','f:'+ui.fp,Number(el.dataset.v)*60000);render()},
+ fCancel:()=>{timerCancel();render()},
+ fMusic:()=>{if(MA.paused&&MA.src)MA.play().catch(()=>{});else if(!MA.paused)MA.pause();else{const t=pickT(['focus']);t?playTrack(t,true):toast(T('Add songs to “Focus” in Music','Ajoute des morceaux dans « Focus » (Musique)'))}},
+ restDay:()=>{D().rest=true;save();restSheet();render()},
+ restOff:()=>{D().rest=false;save();closeSheet();render()},
+ cup:el=>{const d=D();d.cups=Math.max(0,(d.cups||0)+Number(el.dataset.v));save();render()},
+ cycHide:()=>{S.cyc.hide=!S.cyc.hide;save();render()},
+ lgNew:()=>sheet('<h2>'+T('What kind?','Quel type ?')+'</h2><button class="btn big" data-act="lgBook">📖 '+T('Book','Livre')+'</button><button class="btn big" data-act="lgOther">'+T('Something else (%)','Autre chose (%)')+'</button>'),
+ lgOther:()=>ask({title:T('Project name','Nom du projet'),onOk:n=>{n=n.trim();if(!n)return;ask({title:T('Target? (optional)','Objectif chiffré ? (facultatif)'),sub:T('e.g. 300 pages. Empty = 100%.','ex. 300 pages. Vide = 100 %.'),value:'100',mic:false,onOk:v=>{const m=String(v).trim().match(/^(\d+)\s*(.*)$/);S.longs.push({id:uid(),name:n,target:m?Math.max(1,+m[1]):100,unit:m?m[2]:'%',cur:0});save();closeSheet();render()}})}}),
+ lgBook:()=>ask({title:T('Book title','Titre du livre'),value:T('My book','Mon livre'),onOk:n=>{n=n.trim();if(!n)return;ask({title:T('Total pages','Nombre de pages'),num:true,mic:false,value:'300',onOk:v=>{const tp=Math.max(1,Math.round(Number(v))||300);ask({title:T('How many chapters?','Combien de chapitres ?'),sub:T('Split evenly. You can edit them later.','Répartis à parts égales. Modifiable ensuite.'),num:true,mic:false,value:'10',onOk:c=>{const k=Math.max(0,Math.min(99,Math.round(Number(c))||0));S.longs.push({id:uid(),type:'book',name:n,target:tp,cur:0,line:0,ch:[...Array(k)].map((_,i)=>({id:uid(),n:T('Chapter ','Chapitre ')+(i+1),s:1+Math.floor(i*tp/k)}))});save();closeSheet();render()}})}})}}),
+ bkAt:el=>{const l=S.longs.find(x=>x.id===el.dataset.id);ask({title:T('Which page are you on?','À quelle page es-tu ?'),num:true,mic:false,value:String(l.cur),onOk:v=>{const pg=Math.round(Number(v));if(isNaN(pg)||pg<0)return;ask({title:T('Which line? (optional)','Quelle ligne ? (facultatif)'),num:true,mic:false,value:String(l.line||''),ok:T('Save','Enregistrer'),onOk:ln=>{closeSheet();bump2(l.id,pg,Math.round(Number(ln))||0)}})}})},
+ bkPlus:el=>ask({title:T('How many pages?','Combien de pages ?'),num:true,mic:false,onOk:v=>{const n=Math.round(Number(v));if(n){const l=S.longs.find(x=>x.id===el.dataset.id);closeSheet();bump2(l.id,l.cur+n)}}}),
+ bkCh:el=>chSheet(el.dataset.id),
+ chAdd:el=>chAsk(S.longs.find(x=>x.id===el.dataset.l),null),
+ chEdit:el=>{const l=S.longs.find(x=>x.id===el.dataset.l);chAsk(l,(l.ch||[]).find(x=>x.id===el.dataset.id))}});
+
+/* ===== v4 add-ons ===== */
+MSG.prot=[['Protein in. Steady energy ahead.','Protéines faites. Énergie stable.']];
+const oc3=V.checkin;V.checkin=function(){const d=Dg();return oc3().replace('<p class="muted small" style="margin:-6px 4px 0">','<button class="btn big '+(d.prot?'b-mint':'')+'" data-act="tick" data-v="prot">🥚 '+T('Protein this morning?','Protéines ce matin ?')+(d.prot?' ✓':'')+'</button><p class="muted small" style="margin:-6px 4px 0">')};
+function cycBottom(){if(!S.cyc.on)return '';const d=Dg(),c=cyc(),k=today(),on=S.cyc.starts.includes(k),open=d.per||on||d.leak>0||d.cups>0,ph=c.day&&c.day<=45?PH.find(x=>c.day<=x[0]):null,lk=d.leak||0;
+ const tip=ph&&S.cyc.tips?'<div class="small muted" style="margin-top:8px">'+T(ph[3],ph[4])+'</div>':'';
+ if(!open)return '<button class="btn sm b-ghost" style="margin-top:6px" data-act="perOpen">🩸 '+T('Period','Règles')+'</button>'+tip;
+ return '<div class="card stack"><div class="lbl" style="margin:0">🩸 '+T('Period','Règles')+(c.day?' · '+T('day ','jour ')+c.day:'')+(ph?' · '+T(ph[1],ph[2]):'')+'</div>'+(c.next?'<div class="small muted">'+T('Next maybe around ','Prochaines peut-être vers le ')+new Date(c.next+'T12:00:00').toLocaleDateString(loc(),{day:'numeric',month:'short'})+'</div>':'')+tip+
+  '<div class="lbl" style="margin:0">'+T('Flow','Flux')+'</div><div class="faces">'+['–','💧','💧💧','💧💧💧','💧💧💧💧'].map((x,i)=>'<button class="face '+(lk===i?'on':'')+'" style="font-size:15px" data-act="leak" data-v="'+i+'" aria-pressed="'+(lk===i)+'">'+x+'</button>').join('')+'</div><div class="row"><button class="btn sm grow" data-act="cup" data-v="1">🩸 +1 '+T('cup','coupe')+' ('+(d.cups||0)+')</button><button class="btn sm" data-act="cup" data-v="-1" aria-label="-1">−1</button></div><button class="btn sm b-ghost" data-act="perOff">'+T('Hide / undo today','Masquer / annuler aujourd’hui')+'</button></div>'}
+const oh3=V.home;V.home=function(){return oh3().replace(/<\/div>$/,cycBottom()+'</div>')};
+function nudgeSheet(){const pool=tinyList().slice();if(Dg().goal&&!Dg().goal.done)pool.push(Dg().goal.text);const o=[];while(o.length<3&&o.length<pool.length){const c=pick(pool);if(!o.includes(c))o.push(c)}ui.nu=o;
+ sheet('<h2>🙂 '+T('Pick a tiny one','Choisis une petite chose')+'</h2><p class="muted small">'+T('Two minutes is enough.','Deux minutes suffisent.')+'</p>'+o.map((x,i)=>'<button class="btn big" style="justify-content:flex-start;text-align:left;font-size:17px" data-act="nuPick" data-v="'+i+'">'+esc(x)+'</button>').join('')+'<button class="btn b-ghost" data-act="startAny">🔄 '+T('Three others','Trois autres')+'</button>')}
+function logMeal(n){const d=D();(d.meals=d.meals||[]).push(n);ui.fd=null;closeSheet();if(!d.food)tickHabit('food');else{save();toast('★'.repeat(n));render()}}
+function foodSheet(){const f=ui.fd=ui.fd||{v:0,p:0,g:0},ok=f.v&&f.p&&f.g,d=Dg();
+ sheet('<h2>🍽️ '+T('What did you eat?','Qu’as-tu mangé ?')+'</h2><div class="chips">'+[['🍔',T('Fast food','Fast-food'),1],['🍬',T('Sweets','Sucreries'),1],['🍞',T('Bread','Pain'),2],['🥜',T('Nuts','Noix'),3],['🍎',T('Fruit','Fruit'),3],['🥛',T('Yogurt','Yaourt'),3]].map(x=>'<button class="chp" data-act="fdQ" data-v="'+x[2]+'">'+x[0]+' '+x[1]+' · '+x[2]+'★</button>').join('')+'</div>'+
+ '<div class="lbl" style="margin-top:6px">'+T('Or a real meal','Ou un vrai repas')+'</div><p class="small muted">'+T('5★ needs 2+ veggies, protein and no gluten (bread has gluten).','5★ : 2+ légumes, protéines et sans gluten (le pain contient du gluten).')+'</p><div class="chips">'+[['v',T('2+ veggies','2+ légumes')],['p',T('Protein','Protéines')],['g',T('No gluten','Sans gluten')]].map(x=>'<button class="chp '+(f[x[0]]?'on':'')+'" data-act="fdT" data-v="'+x[0]+'">'+x[1]+'</button>').join('')+'</div><div class="faces">'+[1,2,3,4,5].map(n=>'<button class="face" style="font-size:18px;'+(n===5&&!ok?'opacity:.35':'')+'" data-act="fdS" data-v="'+n+'">'+n+'★</button>').join('')+'</div>'+(d.food?'<button class="btn sm b-ghost" data-act="fdOff">'+T('Remove today’s food tick','Retirer la coche repas')+'</button>':''))}
+function winsCard(){const d=Dg(),w=wins(d,today()),tg=Dg(addDays(today(),1)).goal;if(d.prot)w.unshift('🥚 '+T('Morning protein','Protéines du matin'));
+ return '<div class="card"><h2>'+T('Today’s wins','Victoires du jour')+'</h2>'+(w.length?w.map(x=>'<div class="li"><span class="tickbtn on" style="width:30px;height:30px;box-shadow:none">'+ic('check')+'</span><div class="tx">'+esc(x)+'</div></div>').join(''):'<p>'+T('You opened this app. That counts.','Tu as ouvert l’appli. Ça compte.')+'</p>')+'<div class="row"><button class="btn sm" data-act="planTomorrow">'+ic('star')+(tg?T('Change tomorrow’s goal','Changer l’objectif de demain'):T('Plan tomorrow','Préparer demain'))+'</button><button class="btn sm b-accent" data-act="reviewDone">'+(d.review?T('Back home','Retour'):T('Thank you, day','Merci, journée'))+'</button></div></div>'}
+const or3=V.rewards;V.rewards=function(){return or3().replace('<div class="stack">','<div class="stack">'+winsCard())};
+V.review=function(){return V.rewards()};
+const os3=V.settings;V.settings=function(){const o=V.opts().replace(/^[\s\S]*?<div class="stack">/,'').replace(/<\/div>$/,'');return os3().replace('<div class="stack">','<div class="stack">'+o)};
+const om3=V.more;V.more=function(){return om3().replace(/<button class="mi" data-act="go" data-v="(opts|review)">.*?<\/button>/g,'').replace(T('Rewards','Récompenses')+'<small>',T('Wins & rewards','Victoires et récompenses')+'<small>')};
+const ot3=acts.tick;
+Object.assign(acts,{
+ tick:el=>{const k=el.dataset.v,was=!!Dg()[k];ot3(el);if(k==='prot'&&!was&&!Dg().food){D().food=true;save();render()}},
+ startAny:()=>nudgeSheet(),
+ nuPick:el=>{S.meta.sa=ui.nu[Number(el.dataset.v)];S.meta.saMode='random';save();saSheet(false)},
+ fdQ:el=>logMeal(Number(el.dataset.v)),
+ fdS:el=>{const n=Number(el.dataset.v),f=ui.fd||{};if(n===5&&!(f.v&&f.p&&f.g)){toast(T('5 stars needs 2 veggies, protein and no gluten','5 étoiles : 2 légumes, protéines, sans gluten'));return}logMeal(n)},
+ perOpen:()=>{const c=cyc();if(!(c.day&&c.day<=10))S.cyc.starts.push(today());D().per=true;save();render()},
+ perOff:()=>{const a=S.cyc.starts,i=a.indexOf(today()),d=D();if(i>=0)a.splice(i,1);d.per=false;d.leak=0;d.cups=0;save();render()}});
+
 start();
 })();
 </script>
