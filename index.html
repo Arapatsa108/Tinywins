@@ -873,7 +873,7 @@ function render(){
   $('#app').innerHTML=(ens(),view==='home'?dayBar():'')+f();
   const tab=TABOF[view]||'more';
   $('#tabs').innerHTML=TABS.map(t=>'<button class="tab '+(t[0]===tab?'on':'')+'" data-act="tab" data-v="'+t[0]+'" '+(t[0]===tab?'aria-current="page"':'')+'><span class="i">'+ic(t[1])+'</span>'+T(t[2][0],t[2][1])+'</button>').join('');
-  $('#fabs').innerHTML=(view==='lights'||view==='pray')?'':'<button class="fab y" data-act="focus" aria-label="'+T('Focus mode','Mode focus')+'">'+ic('bolt')+'</button><button class="fab c" data-act="dump" aria-label="'+T('Brain dump','Vider ma tête')+'">'+ic('plus')+'</button>';
+  $('#fabs').innerHTML=(view==='lights'||view==='pray')?'':'<button class="fab y" data-act="focus" aria-label="'+T('Focus mode','Mode focus')+'">'+ic('bolt')+'</button><button class="fab c" data-act="capture" aria-label="'+T('Add anything','Ajouter')+'">'+ic('plus')+'</button>';
   paintTimer()}
 
 /* ---------- sheets ---------- */
@@ -1157,8 +1157,8 @@ function cyc(){const st=(S.cyc.starts||[]).slice().sort(),t=today(),past=st.filt
  return{last,day,avg,next:last?addDays(last,avg||28):null,st}}
 function sl(k,v,l){return '<div class="row" style="flex-wrap:nowrap">'+(l?'<span class="small">'+l+'</span>':'')+'<input type="range" min="0" max="10" step="1" value="'+(v==null?5:v)+'" data-rk="'+k+'" class="grow" aria-label="'+k+'"><b style="min-width:48px;text-align:right">'+(v==null?'–':v)+'/10</b></div>'}
 function extras(){const d=Dg(),n=nowMin(),a=420,b=Math.max(a+60,TM('lights')),p=Math.max(0,Math.min(1,(n-a)/(b-a))),left=Math.max(0,b-n);let h='';
- if(!VD)h+='<div class="card"><div class="lbl">'+T('Day left','Reste du jour')+'</div><div class="bar" role="img" aria-label="'+Math.round((1-p)*100)+'%"><i style="width:'+Math.round(p*100)+'%;background:var(--sun)"></i></div><div class="small muted">'+(left?T(Math.floor(left/60)+'h'+pad(left%60)+' until lights off',Math.floor(left/60)+'h'+pad(left%60)+' avant l’extinction'):T('The day is done. Rest.','Journée finie. Repos.'))+'</div></div>';
- if(S.sym.on)h+='<div class="card stack"><div class="lbl" style="margin:0">'+esc(S.sym.name||T('My symptom','Mon symptôme'))+' · 0–10</div>'+sl('sym',d.sym)+(d.sym!=null?sl('sym2',d.sym2,T('Later','Plus tard')):'')+'</div>';
+ 
+ 
  h+='<div class="row"><button class="btn grow" data-act="recharge">🔋 '+T('Recharge','Recharger')+'</button><button class="btn grow" data-act="startAny">🙂 '+T('Nudge','Coup de pouce')+'</button><button class="btn b-sun grow" data-act="focus">⚡ Focus</button></div>'+(d.rest?'<div class="small muted">🛌 '+T('Rest day marked. Be gentle with yourself.','Jour de repos noté. Sois doux avec toi.')+'</div>':'');
  return h}
 const oh=V.home;V.home=function(){return oh().replace(/<\/div>$/,extras()+'</div>')};
@@ -1376,6 +1376,58 @@ Object.assign(acts,{
  fdS:el=>{const n=Number(el.dataset.v),f=ui.fd||{};if(n===5&&!(f.v&&f.p&&f.g)){toast(T('5 stars needs 2 veggies, protein and no gluten','5 étoiles : 2 légumes, protéines, sans gluten'));return}logMeal(n)},
  perOpen:()=>{const c=cyc();if(!(c.day&&c.day<=10))S.cyc.starts.push(today());D().per=true;save();render()},
  perOff:()=>{const a=S.cyc.starts,i=a.indexOf(today()),d=D();if(i>=0)a.splice(i,1);d.per=false;d.leak=0;d.cups=0;save();render()}});
+
+/* ===== v5 add-ons ===== */
+/* music: robust playback */
+const MIMES={mp3:'audio/mpeg',m4a:'audio/mp4',aac:'audio/aac',wav:'audio/wav',ogg:'audio/ogg',flac:'audio/flac',mp4:'audio/mp4'};
+MA.setAttribute('playsinline','');MA.preload='auto';
+MA.onerror=()=>{if(MA.src&&!MA.src.includes('data:'))toast(T('This file can’t be played. Try mp3 or m4a.','Ce fichier ne peut pas être lu. Essaie mp3 ou m4a.'))};
+['pointerdown','touchend','click'].forEach(ev=>document.addEventListener(ev,()=>{if(MA.__u||MA.__b)return;MA.__b=1;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ const s=AU.silent||(AU.silent=wavUrl(new Float32Array(2205),22050));MA.src=s;MA.play().then(()=>{MA.pause();MA.__u=1}).catch(()=>{MA.__b=0})},{capture:true,passive:true}));
+async function playTrack(t,loop,lim){
+ if(!t)return;if(t.type==='link'){window.open(t.url,'_blank','noopener');return}
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ const rec=await idbGet(t.id);if(!rec){toast(T('File missing on this device. Add it again.','Fichier absent de cet appareil. Ajoute-le à nouveau.'));return}
+ let b=rec instanceof Blob?rec:new Blob([rec.buf],{type:rec.type});if(!b.type)b=new Blob([b],{type:'audio/mpeg'});
+ try{noise(false);MA.pause();if(MA.src&&MA.src.startsWith('blob:'))URL.revokeObjectURL(MA.src);MA.muted=false;MA.volume=S.meta.vol==null?1:S.meta.vol;MA.src=URL.createObjectURL(b);MA.loop=!!loop;MA.load();await MA.play();clearTimeout(mTimer);if(lim)mTimer=setTimeout(()=>MA.pause(),lim)}catch(e){toast(T('Could not play: ','Lecture impossible : ')+(e&&e.name||''))}}
+async function addFiles(inp){const cat=inp.dataset.cat;for(const f of inp.files){const id=uid(),ex=(f.name.split('.').pop()||'').toLowerCase();let buf;try{buf=await f.arrayBuffer()}catch(e){toast(T('Could not read ','Lecture impossible : ')+f.name);continue}
+ await idbPut(id,{buf:buf,type:f.type||MIMES[ex]||'audio/mpeg'});S.music.tracks.push({id,cat,title:f.name.replace(/\.[^.]+$/,''),type:'file'})}inp.value='';save();render()}
+const omu=V.music;V.music=function(){const v=S.meta.vol==null?1:S.meta.vol;return omu().replace('<button class="btn" data-act="mStop">','<div class="row" style="flex-wrap:nowrap">🔊<input type="range" min="0" max="100" value="'+Math.round(v*100)+'" data-vol="1" class="grow" aria-label="Volume"><button class="btn sm" data-act="testSound">'+T('Test','Test')+'</button></div><p class="small muted">'+T('No sound? Check the ringer switch and volume. Old uploads may need adding again.','Pas de son ? Vérifie le mode silencieux et le volume. Les anciens fichiers sont peut-être à rajouter.')+'</p><button class="btn" data-act="mStop">')};
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.vol){S.meta.vol=t.value/100;MA.volume=S.meta.vol;save()}});
+/* symptom -> check-in */
+const oc4=V.checkin;V.checkin=function(){const d=Dg();if(!S.sym.on)return oc4();return oc4().replace('<button class="btn b-accent big" data-act="checkinDone">','<div class="card stack"><h2>'+esc(S.sym.name||T('My symptom','Mon symptôme'))+' · 0–10</h2>'+sl('sym',d.sym)+(d.sym!=null?sl('sym2',d.sym2,T('Later','Plus tard')):'')+'</div><button class="btn b-accent big" data-act="checkinDone">')};
+/* goals hub */
+function chunkLine(l){const n=(l.chunks||[]).find(c=>!c.done);return '<div class="small">'+(n?'<b>'+T('Next chunk: ','Prochain morceau : ')+esc(n.text)+'</b>':'<span class="muted">'+T('No chunks yet.','Pas encore de morceaux.')+'</span>')+'</div><div class="row">'+(n?'<button class="btn sm b-sun" data-act="chunkToday" data-id="'+l.id+'" data-c="'+n.id+'">'+ic('star')+T('Today’s goal','Objectif du jour')+'</button>':'')+'<button class="btn sm" data-act="chunkAdd" data-id="'+l.id+'">'+ic('plus')+T('Chunk','Morceau')+'</button></div>'}
+V.goals=function(){const d=Dg(),g=d.goal;
+ return head(T('Goals','Objectifs'),true)+'<div class="stack"><button class="btn b-accent big" data-act="capture">'+ic('plus')+T('Add anything','Ajouter')+'</button><div class="lbl" style="margin:0">'+T('Long projects','Grands projets')+'</div>'+S.longs.map(l=>lcard(l).replace(/<\/div>$/,chunkLine(l)+'</div>')).join('')+'<button class="btn" data-act="lgNew">'+ic('plus')+T('New long project','Nouveau grand projet')+'</button>'+
+ '<div class="lbl" style="margin:0">'+T('This week','Cette semaine')+'</div>'+wgCard()+'<div class="lbl" style="margin:0">'+T('Today','Aujourd’hui')+'</div><div class="card stack">'+(g?'<div class="goaltxt '+(g.done?'done':'')+'">'+esc(g.text)+'</div>':'<p class="muted" style="margin:0">'+T('No goal yet.','Pas encore d’objectif.')+'</p>')+'<button class="btn '+(g?'':'b-sun')+'" data-act="goalSheet">'+ic('star')+(g?T('Change','Changer'):T('Choose today’s goal','Choisir l’objectif du jour'))+'</button></div></div>'};
+BACK.goals='more';
+const om4=V.more;V.more=function(){return om4().replace('<div class="menu">','<div class="menu"><button class="mi" data-act="go" data-v="goals">'+ic('star')+T('Goals','Objectifs')+'<small>'+T('Projects, week, today','Projets, semaine, jour')+'</small></button>')};
+const ogs=goalSheet;goalSheet=function(day){ogs(day);const L=S.longs.filter(l=>(l.chunks||[]).some(c=>!c.done));if(L.length)$('#sheetIn').insertAdjacentHTML('beforeend','<div class="lbl">'+T('From my projects','De mes projets')+'</div>'+L.map(l=>{const c=l.chunks.find(x=>!x.done);return '<button class="btn sm" style="justify-content:flex-start;text-align:left" data-act="chunkToday" data-id="'+l.id+'" data-c="'+c.id+'">'+ic('check')+esc(l.name)+': '+esc(c.text)+'</button>'}).join(''))};
+/* nudge suggestions incl. recite + evening reading */
+function nudgeSheet(){const pool=tinyList().slice(),sp={},rec=S.recs[0],rt2=T('Recite ','Réciter ')+(rec?rec.name:'')+' · 2 min',rd=T('Evening reading: a page or two','Lecture du soir : une page ou deux');
+ if(Dg().goal&&!Dg().goal.done)pool.push(Dg().goal.text);if(rec){pool.push(rt2);sp[rt2]='recite'}pool.push(rd);sp[rd]='pray';if(new Date().getHours()>=17)pool.push(rd);
+ const o=[];let n=0;while(o.length<3&&o.length<new Set(pool).size&&n++<60){const c=pick(pool);if(!o.includes(c))o.push(c)}ui.nu=o;ui.nuSp=sp;
+ sheet('<h2>🙂 '+T('Pick a tiny one','Choisis une petite chose')+'</h2><p class="muted small">'+T('Two minutes is enough.','Deux minutes suffisent.')+'</p>'+o.map((x,i)=>'<button class="btn big" style="justify-content:flex-start;text-align:left;font-size:17px" data-act="nuPick" data-v="'+i+'">'+(sp[x]?'🙏 ':'')+esc(x)+'</button>').join('')+'<button class="btn b-ghost" data-act="startAny">🔄 '+T('Three others','Trois autres')+'</button>')}
+const ogd=acts.goalDone;
+Object.assign(acts,{
+ nuPick:el=>{const x=ui.nu[Number(el.dataset.v)],v=(ui.nuSp||{})[x];if(v){closeSheet();go(v);return}S.meta.sa=x;S.meta.saMode='random';save();saSheet(false)},
+ goalDone:()=>{ogd();const g=Dg().goal;if(g&&g.done&&g.chunk){const l=S.longs.find(x=>x.id===g.chunk.l),c=l&&(l.chunks||[]).find(x=>x.id===g.chunk.id);if(c){c.done=true;save()}}},
+ capture:()=>sheet('<h2>'+T('Where does it go?','Où ça va ?')+'</h2><button class="btn big" data-act="capT">⭐ '+T('Today’s goal','Objectif du jour')+'</button><button class="btn big" data-act="capW">📅 '+T('This week','Cette semaine')+'</button><button class="btn big" data-act="capP">📖 '+T('A long project','Un grand projet')+'</button><button class="btn big" data-act="capI">📥 '+T('Inbox (decide later)','Boîte (plus tard)')+'</button>'),
+ capT:()=>ask({title:T('Today’s goal','Objectif du jour'),onOk:v=>setGoal(v)}),
+ capW:()=>ask({title:T('A goal for this week','Un objectif pour la semaine'),onOk:v=>{v=v.trim();if(!v)return;const L=wgList(wkKey(0));if(L.length>=3){toast(T('This week is full (3).','Semaine pleine (3).'));closeSheet();return}L.push({id:uid(),text:v,done:false});save();closeSheet();render();toast(T('Added to this week','Ajouté à la semaine'))}}),
+ capP:()=>{if(!S.longs.length){toast(T('Create a long project first.','Crée d’abord un grand projet.'));return}sheet('<h2>'+T('Which project?','Quel projet ?')+'</h2>'+S.longs.map(l=>'<button class="btn" data-act="chunkAdd" data-id="'+l.id+'">'+esc(l.name)+'</button>').join(''))},
+ capI:()=>dumpSheet(),
+ chunkAdd:el=>{const l=S.longs.find(x=>x.id===el.dataset.id);ask({title:T('A chunk to do next','Un morceau à faire'),sub:l.name,ph:T('e.g. write 2 pages','ex. écrire 2 pages'),onOk:v=>{v=v.trim();if(!v)return;(l.chunks=l.chunks||[]).push({id:uid(),text:v,done:false});save();closeSheet();render()}})},
+ chunkToday:el=>{const l=S.longs.find(x=>x.id===el.dataset.id),c=l&&(l.chunks||[]).find(x=>x.id===el.dataset.c);if(!c)return;const day=gd();setGoal(c.text,null,l.name);const g=Dg(day).goal;if(g){g.chunk={l:l.id,id:c.id};save()}}});
+
+/* ===== v6: compact Today ===== */
+{const st=document.createElement('style');st.textContent='.hm .card{padding:10px 12px}.hm .stack{gap:8px}.hm .card>.lbl{display:none}.hm .hello{margin-bottom:8px;gap:8px}.hm .hello h1{font-size:22px}.hm .hello .muted{font-size:13px}.hm .crit{width:42px;height:42px}.hm .now{gap:6px}.hm .now .t{font-size:18px;min-width:0}.hm .btn{min-height:42px;font-size:15px}.hm .btn.big{min-height:44px;font-size:16px}.hm .tickbtn{width:38px;height:38px}.hm .goaltxt{font-size:17px}.hm .icbtn{width:38px;height:38px}.hm .qb{padding:6px 2px;font-size:10.5px;gap:2px}.hm .qb svg{width:22px;height:22px}.hm .chip{padding:4px 6px;min-width:62px}.hm .strip{padding-bottom:4px}.hm .plain.small{margin-top:6px!important;font-size:13px}.hm .row{gap:8px}';document.head.appendChild(st)}
+function dayStrip(){if(VD)return '';const n=nowMin(),a=420,b=Math.max(a+60,TM('lights')),p=Math.max(0,Math.min(1,(n-a)/(b-a))),left=Math.max(0,b-n);
+ return '<div class="row" style="flex-wrap:nowrap;gap:8px;margin-bottom:8px" role="img" aria-label="'+T('Day left','Reste du jour')+' '+Math.round((1-p)*100)+'%"><div class="bar grow" style="height:10px;border-width:2px"><i style="width:'+Math.round(p*100)+'%;background:var(--sun)"></i></div><span class="small muted" style="font-size:12px;flex:none">'+(left?Math.floor(left/60)+'h'+pad(left%60):'🌙')+'</span></div>'}
+const oh5=V.home;V.home=function(){let s=oh5();
+ s=s.replace(/<div class="lbl">([^<]*)<\/div><div class="t">([^<]*)<\/div>(?:<div class="muted">[^<]*<\/div>)?/,(m,l,t)=>'<div class="row" style="flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:8px"><div class="t">'+t+'</div><span class="pill" style="font-size:12px;flex:none">'+l+'</span></div>');
+ return '<div class="hm">'+dayStrip()+s+'</div>'};
 
 start();
 })();
