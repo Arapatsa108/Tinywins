@@ -557,8 +557,8 @@ function openAnchor(k){
   switch(k){
     case 'checkin':go('checkin');break;case 'goal':goalSheet(null);break;
     case 'water':tickHabit(k);break;case 'food':foodSheet();break;
-    case 'mood':moodSheet();break;case 'project':go('project');break;
-    case 'pray':go('pray');break;case 'review':go('review');break;case 'lights':go('lights');break}}
+    case 'mood':moodSheet();break;case 'project':go('ptask');break;
+    case 'pray':go('pray');break;case 'review':go('cal');break;case 'lights':go('lights');break}}
 function notify(title){try{if(S.settings.notif&&'Notification' in window&&Notification.permission==='granted'&&document.hidden)new Notification(title,{silent:true})}catch(e){}}
 function nudgeTick(){if(VD)return;
   const d=Dg(),n=nowMin(),t=today();
@@ -866,7 +866,7 @@ function applyTheme(){
   const a=S.settings.accent,lv=level(),ok={violet:1,lagoon:2,berry:3,sunset:4};
   r.setAttribute('data-accent',lv>=(ok[a]||1)?a:'violet');
   r.lang=S.settings.lang}
-const TABS=[['home','sun',['Today','Aujourd’hui']],['project','list',['Project','Projet']],['recite','beads',['Recite','Réciter']],['week','flame',['Week','Semaine']],['more','dots',['More','Plus']]];
+const TABS=[['home','sun',['Today','Aujourd’hui']],['project','list',['Project','Projet']],['recite','beads',['Recite','Réciter']],['cal','chart',['Progress','Progrès']],['more','dots',['More','Plus']]];
 function render(){
   applyTheme();
   const f=V[view]||V.home;
@@ -1159,7 +1159,7 @@ function sl(k,v,l){return '<div class="row" style="flex-wrap:nowrap">'+(l?'<span
 function extras(){const d=Dg(),n=nowMin(),a=420,b=Math.max(a+60,TM('lights')),p=Math.max(0,Math.min(1,(n-a)/(b-a))),left=Math.max(0,b-n);let h='';
  
  
- h+='<div class="row"><button class="btn grow" data-act="recharge">🔋 '+T('Recharge','Recharger')+'</button><button class="btn grow" data-act="startAny">🙂 '+T('Nudge','Coup de pouce')+'</button><button class="btn b-sun grow" data-act="focus">⚡ Focus</button></div>'+(d.rest?'<div class="small muted">🛌 '+T('Rest day marked. Be gentle with yourself.','Jour de repos noté. Sois doux avec toi.')+'</div>':'');
+ h+='<div class="row"><button class="btn grow" data-act="recharge">🔋 '+T('Recharge','Recharger')+'</button><button class="btn grow" data-act="startAny">🙂 '+T('Nudge','Coup de pouce')+'</button><button class="btn b-sun grow" data-act="focus">⚡ Focus</button></div><button class="btn sm b-ghost" style="margin-top:6px" data-act="questAdd">🐲 '+T('Add a grown-up quest','Ajouter une quête d’adulte')+'</button>'+(d.rest?'<div class="small muted">🛌 '+T('Rest day marked. Be gentle with yourself.','Jour de repos noté. Sois doux avec toi.')+'</div>':'');
  return h}
 const oh=V.home;V.home=function(){return oh().replace(/<\/div>$/,extras()+'</div>')};
 /* music */
@@ -1258,7 +1258,7 @@ document.addEventListener('change',e=>{const t=e.target;
  else if(t.dataset.v2==='af'){S.affs=t.value;save();toast(T('Saved','Enregistré'))}
  else if(t.id==='afile'&&t.files[0]){const r=new FileReader();r.onload=()=>{S.affs=String(r.result||'');save();render()};r.readAsText(t.files[0])}
  else if(t.classList&&t.classList.contains('mfile'))addFiles(t)});
-let fs=0;setInterval(()=>{const t=S.meta.timer,p=Dg().project,on=!VD&&((t&&t.end)||(view==='project'&&p&&!p.editing&&p.steps.some(s=>!s.done)));if(!on){fs=0;return}fs=fs||Date.now();if(Date.now()-fs>=5400000){fs=0;chime();sheet('<h2>'+T('90 minutes in. Water + stretch?','90 minutes. Eau + étirements ?')+'</h2><div class="row"><button class="btn b-accent grow" data-act="hfOk">'+T('Done, back to it','Fait, je reprends')+'</button><button class="btn grow" data-act="closeSheet">'+T('Later','Plus tard')+'</button></div>')}},30000);
+let fs=0;setInterval(()=>{const t=S.meta.timer,p=Dg().project,on=!VD&&((t&&t.end)||(view==='ptask'&&p&&!p.editing&&p.steps.some(s=>!s.done)));if(!on){fs=0;return}fs=fs||Date.now();if(Date.now()-fs>=5400000){fs=0;chime();sheet('<h2>'+T('90 minutes in. Water + stretch?','90 minutes. Eau + étirements ?')+'</h2><div class="row"><button class="btn b-accent grow" data-act="hfOk">'+T('Done, back to it','Fait, je reprends')+'</button><button class="btn grow" data-act="closeSheet">'+T('Later','Plus tard')+'</button></div>')}},30000);
 
 /* ===== v3 add-ons ===== */
 function ens(){S.cyc=S.cyc||{on:false,tips:false,starts:[]};S.music=S.music||{cats:[{id:'boost',name:'Boost'},{id:'focus',name:'Focus'},{id:'sleep',name:'Sleep'},{id:'move',name:'Move'},{id:'dopa',name:'Dopamine'}],tracks:[]};S.longs=S.longs||[];S.affs=S.affs||'';S.sym=S.sym||{name:'',on:true};
@@ -1309,7 +1309,7 @@ function chAsk(l,c){ask({title:T('Chapter name','Nom du chapitre'),value:c?c.n:T
 /* calendar */
 V.cal=function(){const t=rt(),ws=addDays(weekStart(t),-28),C=cyc(),hc=S.cyc.on&&!S.cyc.hide;let g='';
  for(let i=0;i<35;i++){const k=addDays(ws,i),d=Dg(k),mv=[d.mood,d.mood2].filter(x=>x!=null),f=mv.length?FACES[Math.round(mean(mv))-1]:'',ms=d.meals||[],av=ms.length?Math.round(mean(ms)*10)/10:null,gl=d.glass||(d.water?1:0);
-  g+='<div style="border:2px solid var(--edge);border-radius:10px;padding:2px;min-height:68px;font-size:11px;background:'+(d.rest?'var(--soft)':'var(--surface)')+(k===t?';outline:3px solid var(--sky)':'')+(k>t?';opacity:.4':'')+'"><b>'+Number(k.slice(8))+'</b><div style="font-size:13px">'+f+(d.rest?'🛌':'')+(hc?((S.cyc.starts||[]).includes(k)?'🔴':d.cups>0?'🩸'+d.cups:''):'')+'</div><div style="font-size:10px">'+(av!=null?'🍽'+av+'★ ':'')+(gl?'💧'+gl:'')+'</div><div style="font-size:10px">'+(d.prot?'🥚':'')+(d.move?'🏃':'')+(d.vit?'💊':'')+(d.sun?'☀️':'')+(d.steps>0?'✅':'')+'</div></div>'}
+  g+='<div style="border:2px solid var(--edge);border-radius:10px;padding:2px;min-height:68px;font-size:11px;background:'+(d.rest?'var(--soft)':'var(--surface)')+(k===t?';outline:3px solid var(--sky)':'')+(k>t?';opacity:.4':'')+'"><b>'+Number(k.slice(8))+'</b><div style="font-size:13px">'+f+(d.rest?'🛌':'')+(hc?((S.cyc.starts||[]).includes(k)?'🔴':d.cups>0?'🩸'+d.cups:''):'')+'</div><div style="font-size:10px">'+(av!=null?'🍽'+av+'★ ':'')+(gl?'💧'+gl:'')+'</div><div style="font-size:10px">'+(d.prot?'🥚':'')+(d.move?'🏃':'')+(d.vit?'💊':'')+(d.sun?'☀️':'')+(d.steps>0?'✅':'')+(d.quests>0?'🐲':'')+'</div></div>'}
  const bars=[];for(let i=13;i>=0;i--){const d=Dg(addDays(t,-i)),v=d.sym2!=null&&d.sym!=null?(d.sym+d.sym2)/2:d.sym;bars.push('<div class="mcol"><div class="mbar" style="height:70px"><i style="height:'+(v==null?0:v*10)+'%;background:var(--coral)"></i></div><span class="small muted">'+(v==null?'':Math.round(v))+'</span></div>')}
  return head(T('Calendar and progress','Calendrier et progrès'),true)+'<div class="stack"><div class="card"><div class="small muted" style="margin-bottom:6px">🛌 '+T('rest','repos')+' · 🍽 '+T('food stars','étoiles repas')+' · 💧 '+T('glasses','verres')+' · 🏃 💊 ☀️ ✅'+(hc?' · 🔴 🩸':'')+'</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px">'+g+'</div>'+(S.cyc.on?'<div style="height:8px"></div><button class="btn sm" data-act="cycHide">'+(S.cyc.hide?T('Show cycle data','Afficher le cycle'):T('Hide cycle data','Masquer le cycle'))+'</button>':'')+'</div>'+
  (S.sym.on?'<div class="card"><h2>'+esc(S.sym.name||T('My symptom','Mon symptôme'))+' · 14 '+T('days','jours')+'</h2><div class="row" style="flex-wrap:nowrap;align-items:flex-end;gap:2px">'+bars.join('')+'</div></div>':'')+
@@ -1361,7 +1361,7 @@ function logMeal(n){const d=D();(d.meals=d.meals||[]).push(n);ui.fd=null;closeSh
 function foodSheet(){const f=ui.fd=ui.fd||{v:0,p:0,g:0},ok=f.v&&f.p&&f.g,d=Dg();
  sheet('<h2>🍽️ '+T('What did you eat?','Qu’as-tu mangé ?')+'</h2><div class="chips">'+[['🍔',T('Fast food','Fast-food'),1],['🍬',T('Sweets','Sucreries'),1],['🍞',T('Bread','Pain'),2],['🥜',T('Nuts','Noix'),3],['🍎',T('Fruit','Fruit'),3],['🥛',T('Yogurt','Yaourt'),3]].map(x=>'<button class="chp" data-act="fdQ" data-v="'+x[2]+'">'+x[0]+' '+x[1]+' · '+x[2]+'★</button>').join('')+'</div>'+
  '<div class="lbl" style="margin-top:6px">'+T('Or a real meal','Ou un vrai repas')+'</div><p class="small muted">'+T('5★ needs 2+ veggies, protein and no gluten (bread has gluten).','5★ : 2+ légumes, protéines et sans gluten (le pain contient du gluten).')+'</p><div class="chips">'+[['v',T('2+ veggies','2+ légumes')],['p',T('Protein','Protéines')],['g',T('No gluten','Sans gluten')]].map(x=>'<button class="chp '+(f[x[0]]?'on':'')+'" data-act="fdT" data-v="'+x[0]+'">'+x[1]+'</button>').join('')+'</div><div class="faces">'+[1,2,3,4,5].map(n=>'<button class="face" style="font-size:18px;'+(n===5&&!ok?'opacity:.35':'')+'" data-act="fdS" data-v="'+n+'">'+n+'★</button>').join('')+'</div>'+(d.food?'<button class="btn sm b-ghost" data-act="fdOff">'+T('Remove today’s food tick','Retirer la coche repas')+'</button>':''))}
-function winsCard(){const d=Dg(),w=wins(d,today()),tg=Dg(addDays(today(),1)).goal;if(d.prot)w.unshift('🥚 '+T('Morning protein','Protéines du matin'));
+function winsCard(){const d=Dg(),w=wins(d,today()),tg=Dg(addDays(today(),1)).goal;if(d.prot)w.unshift('🥚 '+T('Morning protein','Protéines du matin'));if(d.quests)w.push('🐲 '+d.quests+' '+T('grown-up quest(s) defeated','quête(s) d’adulte vaincue(s)'));
  return '<div class="card"><h2>'+T('Today’s wins','Victoires du jour')+'</h2>'+(w.length?w.map(x=>'<div class="li"><span class="tickbtn on" style="width:30px;height:30px;box-shadow:none">'+ic('check')+'</span><div class="tx">'+esc(x)+'</div></div>').join(''):'<p>'+T('You opened this app. That counts.','Tu as ouvert l’appli. Ça compte.')+'</p>')+'<div class="row"><button class="btn sm" data-act="planTomorrow">'+ic('star')+(tg?T('Change tomorrow’s goal','Changer l’objectif de demain'):T('Plan tomorrow','Préparer demain'))+'</button><button class="btn sm b-accent" data-act="reviewDone">'+(d.review?T('Back home','Retour'):T('Thank you, day','Merci, journée'))+'</button></div></div>'}
 const or3=V.rewards;V.rewards=function(){return or3().replace('<div class="stack">','<div class="stack">'+winsCard())};
 V.review=function(){return V.rewards()};
@@ -1428,6 +1428,60 @@ function dayStrip(){if(VD)return '';const n=nowMin(),a=420,b=Math.max(a+60,TM('l
 const oh5=V.home;V.home=function(){let s=oh5();
  s=s.replace(/<div class="lbl">([^<]*)<\/div><div class="t">([^<]*)<\/div>(?:<div class="muted">[^<]*<\/div>)?/,(m,l,t)=>'<div class="row" style="flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:8px"><div class="t">'+t+'</div><span class="pill" style="font-size:12px;flex:none">'+l+'</span></div>');
  return '<div class="hm">'+dayStrip()+s+'</div>'};
+
+/* ===== v7: Project hub, Progress tab, cycle calendar ===== */
+MSG.quest=[['Quest complete! The dragon is defeated. 🐲','Quête accomplie ! Le dragon est vaincu. 🐲'],['A boring thing, gone for good. Legend.','Une corvée de moins. Légende.']];
+{const st=document.createElement('style');st.textContent='#drg{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:70;font-size:110px}#drg b{font-weight:400;animation:drg 1.7s ease-in forwards}#drg i{position:absolute;font-style:normal;font-size:34px;animation:spk 1.5s ease-out forwards;opacity:0}@keyframes drg{0%{transform:scale(1.3);opacity:1}45%{transform:scale(1.5) rotate(-12deg)}100%{transform:scale(0) rotate(300deg);opacity:0}}@keyframes spk{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1.2);opacity:0}}';document.head.appendChild(st)}
+function dragon(){const e=document.createElement('div');e.id='drg';e.innerHTML='<b>🐲</b>'+[...Array(8)].map((_,i)=>{const a=i*Math.PI/4;return '<i style="--x:'+Math.round(Math.cos(a)*140)+'px;--y:'+Math.round(Math.sin(a)*140)+'px">✨</i>'}).join('');document.body.appendChild(e);setTimeout(()=>e.remove(),1900)}
+const Q=()=>S.quests||(S.quests=[]);
+V.ptask=V.project;TABOF.ptask='project';BACK.ptask='project';TABOF.week='project';TABOF.cal='cal';TABOF.history='cal';TABOF.rewards='cal';TABOF.review='cal';TABOF.cyccal='cal';BACK.cyccal='cal';
+function goalBlock(){const g=Dg().goal;return '<div class="card stack"><div class="lbl" style="margin:0">⭐ '+T('Today’s goal','Objectif du jour')+'</div>'+(g?'<div class="goalrow"><button class="tickbtn '+(g.done?'on':'')+'" data-act="goalDone" aria-pressed="'+!!g.done+'" aria-label="Done">'+ic('check')+'</button><div class="grow"><div class="goaltxt '+(g.done?'done':'')+'">'+esc(g.text)+'</div>'+(g.parent?'<div class="small muted">'+esc(g.parent)+'</div>':'')+'</div><button class="icbtn" data-act="goalSheet" aria-label="Change">'+ic('edit')+'</button></div>':'<button class="btn big b-sun" data-act="goalSheet">'+ic('star')+T('Choose one small goal','Choisir un petit objectif')+'</button>')+'</div>'}
+function questBlock(){const o=Q().filter(q=>!q.done),dn=Q().length-o.length;
+ return '<div class="card stack"><div class="row" style="flex-wrap:nowrap"><span style="font-size:24px">🐲</span><h2 class="grow" style="margin:0">'+T('Grown-up quests','Quêtes d’adulte')+'</h2><button class="icbtn" data-act="questAdd" aria-label="Add">'+ic('plus')+'</button></div><p class="muted small" style="margin:0">'+T('The must-do, boring stuff. Defeat one for a big reward.','Les corvées obligatoires. Une vaincue = grosse récompense.')+'</p>'+
+ (o.length?o.map(q=>'<div class="li"><button class="tickbtn" style="width:42px;height:42px;box-shadow:none" data-act="questDone" data-id="'+q.id+'" aria-label="Defeat">'+ic('check')+'</button><div class="tx">'+esc(q.text)+'</div><button class="icbtn" style="box-shadow:none;width:36px;height:36px" data-act="questDel" data-id="'+q.id+'" aria-label="Delete">'+ic('trash')+'</button></div>').join(''):'<div class="small muted">'+T('No quests. Add them before you forget!','Aucune quête. Ajoute-les avant d’oublier !')+'</div>')+(dn?'<div class="small muted">🏅 '+dn+' '+T('defeated','vaincues')+'</div>':'')+'</div>'}
+function projToday(){const p=Dg().project;if(!p)return '<div class="card stack"><div class="lbl" style="margin:0">📋 '+T('Today’s project','Projet du jour')+'</div><button class="btn" data-act="go" data-v="ptask">'+ic('list')+T('Break a project into tiny steps','Découper un projet en mini-étapes')+'</button></div>';
+ const dn=p.steps.filter(s=>s.done).length,tot=p.steps.length;return '<div class="card stack"><div class="lbl" style="margin:0">📋 '+T('Today’s project','Projet du jour')+'</div><div class="goaltxt">'+esc(p.name)+'</div><div class="bar"><i style="width:'+(tot?Math.round(dn/tot*100):0)+'%"></i></div><div class="small muted">'+dn+' / '+tot+' '+T('steps','étapes')+'</div><button class="btn b-accent" data-act="go" data-v="ptask">'+ic('play')+(p.done?T('Open','Ouvrir'):T('Continue','Continuer'))+'</button></div>'}
+V.project=function(){
+ return head(T('Project','Projet'),false)+'<div class="stack"><button class="btn b-accent big" data-act="capture">'+ic('plus')+T('Add anything','Ajouter')+'</button>'+goalBlock()+questBlock()+
+ '<div class="lbl" style="margin:0">'+T('This week and next','Cette semaine et la suivante')+'</div>'+wgCard()+'<button class="btn sm" data-act="sunOpen">'+ic('star')+T('Plan next week','Planifier la semaine suivante')+'</button>'+projToday()+
+ '<div class="lbl" style="margin:0">'+T('Long projects','Grands projets')+'</div>'+S.longs.map(l=>lcard(l).replace(/<\/div>$/,chunkLine(l)+'</div>')).join('')+'<button class="btn" data-act="lgNew">'+ic('plus')+T('New long project','Nouveau grand projet')+'</button>'+
+ '<button class="btn b-ghost" data-act="tab" data-v="cal">'+ic('chart')+T('Calendar and progress','Calendrier et progrès')+'</button></div>'};
+V.week=V.goals=function(){return V.project()};
+/* progress tab */
+function habCard(h){const st=habitStats(h[0]),ws=weekStart(today()),t=today();
+ return '<div class="card stack"><div class="row" style="flex-wrap:nowrap"><span style="color:'+h[3]+'">'+ic(h[1])+'</span><h2 class="grow" style="margin:0">'+h[2]+'</h2></div><div class="stats"><div><div class="bigstat">'+st.cur+'</div><div class="small muted">'+T('current streak','série en cours')+'</div></div><div><div class="bigstat">'+st.best+'</div><div class="small muted">'+T('best streak','meilleure série')+'</div></div></div><div class="dots">'+[0,1,2,3,4,5,6].map(i=>{const k=addDays(ws,i),on=Dg(k)[h[0]];return '<div class="dotc"><div class="dot '+(on?'on':'')+' '+(k===t?'today':'')+' '+(k>t?'fut':'')+'" '+(on?'style="background:'+h[3]+'"':'')+'>'+ic('check')+'</div>'+new Date(k+'T12:00:00').toLocaleDateString(loc(),{weekday:'narrow'})+'</div>'}).join('')+'</div><div><b>'+weekTotal(h[0])+' '+T('out of 7','sur 7')+'</b> <span class="small muted">'+T('this week','cette semaine')+'</span></div></div>'}
+const ocal=V.cal;
+V.cal=function(){const ws=weekStart(today()),inner=ocal().replace(/^[\s\S]*?<div class="stack">/,'').replace(/<\/div>$/,'');
+ return head(T('Progress','Progrès'),false)+'<div class="stack">'+winsCard()+'<button class="btn" data-act="go" data-v="rewards">🏆 '+T('Pip, badges and rewards','Pip, badges et récompenses')+'</button>'+inner+
+ [['pray','book',T('Evening reading','Lecture du soir'),'var(--sky)'],['move','run',T('Sport or movement','Sport ou mouvement'),'var(--coral)'],['vit','pill',T('Vitamins','Vitamines'),'var(--mint)'],['sun','sun',T('Sunlight','Soleil'),'var(--sun)']].map(habCard).join('')+
+ '<div class="calmcard"><h2 style="font-family:var(--f-calm);font-size:24px">'+T('Recitations this week','Récitations cette semaine')+'</h2>'+S.recs.map(r=>'<div class="li"><div class="tx">'+esc(r.name)+'</div><b>'+num(recSum(r,ws))+'</b></div>').join('')+'</div>'+
+ '<div class="row">'+(S.cyc.on&&!S.cyc.hide?'<button class="btn grow" data-act="go" data-v="cyccal">🩸 '+T('Cycle calendar','Calendrier du cycle')+'</button>':'')+'<button class="btn grow" data-act="postcard">'+ic('gift')+T('Weekly postcard','Carte de la semaine')+'</button></div></div>'};
+function monthCard(y,m){const off=(new Date(y,m-1,1).getDay()+6)%7,nd=new Date(y,m,0).getDate();let c='';for(let i=0;i<off;i++)c+='<div></div>';
+ for(let d=1;d<=nd;d++){const k=y+'-'+pad(m)+'-'+pad(d),x=S.days[k]||EMPTY,st=(S.cyc.starts||[]).includes(k),lk=x.leak||0;
+  c+='<div style="border:2px solid var(--edge);border-radius:8px;min-height:40px;padding:1px 3px;font-size:11px;background:'+(st?'var(--coral)':lk?'rgba(255,92,110,'+(.15*lk+.1)+')':'var(--surface)')+'"><b>'+d+'</b><div style="font-size:11px">'+(st?'🔴':'')+(x.cups>0?'🩸'+x.cups:'')+'</div></div>'}
+ return '<div class="card"><h2>'+new Date(y,m-1,1).toLocaleDateString(loc(),{month:'long',year:'numeric'})+'</h2><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px">'+c+'</div></div>'}
+V.cyccal=function(){const keys=[...(S.cyc.starts||[]),...Object.keys(S.days).filter(k=>{const d=S.days[k];return d.leak>0||d.cups>0})].sort(),C=cyc();
+ if(!keys.length)return head(T('Cycle calendar','Calendrier du cycle'),true)+'<div class="card soft flat">'+T('Nothing logged yet. It fills in as you track.','Rien d’enregistré. Ça se remplit au fil du suivi.')+'</div>';
+ const t=rt();let y=+t.slice(0,4),m=+t.slice(5,7),out='',n=0;const fy=+keys[0].slice(0,4),fm=+keys[0].slice(5,7);
+ while((y>fy||(y===fy&&m>=fm))&&n++<24){out+=monthCard(y,m);if(--m<1){m=12;y--}}
+ return head(T('Cycle calendar','Calendrier du cycle'),true)+'<div class="stack"><div class="card soft flat"><div class="small">🔴 '+T('first day','premier jour')+' · 🩸 '+T('cups','coupes')+' · '+T('darker = heavier flow','plus foncé = flux plus fort')+'</div><div>'+T('Average cycle: ','Cycle moyen : ')+(C.avg?C.avg+' '+T('days','jours'):'–')+'</div></div>'+out+'</div>'};
+/* menu, capture, quests */
+const om6=V.more;V.more=function(){return om6().replace(/<button class="mi" data-act="go" data-v="(cal|longs|goals)">.*?<\/button>/g,'')};
+Object.assign(acts,{
+ capture:()=>sheet('<h2>'+T('Where does it go?','Où ça va ?')+'</h2><button class="btn big" data-act="capT">⭐ '+T('Today’s goal','Objectif du jour')+'</button><button class="btn big" data-act="questAdd">🐲 '+T('Grown-up quest','Quête d’adulte')+'</button><button class="btn big" data-act="capW">📅 '+T('This week','Cette semaine')+'</button><button class="btn big" data-act="capP">📖 '+T('A long project','Un grand projet')+'</button><button class="btn big" data-act="capI">📥 '+T('Inbox (decide later)','Boîte (plus tard)')+'</button>'),
+ questAdd:()=>ask({title:T('A grown-up quest','Une quête d’adulte'),sub:T('Boring but a must-do. Park it here.','Ennuyeux mais obligatoire. Mets-le ici.'),ph:T('e.g. pay the rent','ex. payer le loyer'),onOk:v=>{v=v.trim();if(!v)return;Q().push({id:uid(),text:v,done:false,ts:Date.now()});save();closeSheet();toast(T('Quest saved. Dragon waiting. 🐲','Quête notée. Le dragon attend. 🐲'));render()}}),
+ questDone:el=>{const q=Q().find(x=>x.id===el.dataset.id);if(!q||q.done)return;q.done=true;const d=D();d.quests=(d.quests||0)+1;save();reward('quest',{pts:40,big:true,extra:q.text});dragon();render()},
+ questDel:el=>{S.quests=Q().filter(x=>x.id!==el.dataset.id);save();render()}});
+
+/* ===== v8: always-visible day bar ===== */
+function dayStrip(){return ''}
+{const st=document.createElement('style');st.textContent='#dayfix{position:fixed;z-index:25;left:0;right:0;top:env(safe-area-inset-top,0px);background:var(--bg);display:flex;align-items:center;gap:8px;max-width:520px;margin:0 auto;padding:6px max(16px,env(safe-area-inset-right,0px)) 6px max(16px,env(safe-area-inset-left,0px));border-bottom:2px solid var(--soft)}#dayfix .bar{flex:1;height:10px;border-width:2px}#dayfix .l{font-family:var(--f-display);font-weight:500;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);flex:none}#dayfix .r{font-size:12px;font-weight:700;color:var(--muted);flex:none}#app{padding-top:48px}';document.head.appendChild(st)}
+const dfx=document.createElement('div');dfx.id='dayfix';dfx.setAttribute('role','img');document.body.appendChild(dfx);
+function updDay(){const n=nowMin(),a=420,b=Math.max(a+60,TM('lights')),p=Math.max(0,Math.min(1,(n-a)/(b-a))),left=Math.max(0,b-n);
+ dfx.setAttribute('aria-label',T('Day left','Reste du jour')+' '+Math.round((1-p)*100)+'%');
+ dfx.innerHTML='<span class="l">'+T('Day left','Reste du jour')+'</span><div class="bar"><i style="width:'+Math.round(p*100)+'%;background:var(--sun)"></i></div><span class="r">'+(left?Math.floor(left/60)+'h'+pad(left%60)+' '+T('to lights off','avant extinction'):'🌙 '+T('rest','repos'))+'</span>'}
+{const orr=render;render=function(){orr();updDay()}}
+setInterval(updDay,30000);updDay();
 
 start();
 })();
