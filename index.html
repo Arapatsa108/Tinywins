@@ -637,7 +637,7 @@ V.home=function(){
   const wgL=wgGet(wkKey(0)),wgline='<button class="plain small" data-act="tab" data-v="week" style="margin-top:12px;display:flex;gap:8px;align-items:center;color:var(--muted);font-weight:700">'+ic('star')+(wgL.length?T('Week goals: ','Objectifs de la semaine : ')+wgL.filter(x=>x.done).length+'/'+wgL.length:T('Set your 3 goals for the week','Choisis tes 3 objectifs de la semaine'))+'</button>';
   const goal=goalsCard();
   const qb=(k,icn,lbl)=>'<button class="qb '+(d[k]?'on':'')+'" data-act="tick" data-v="'+k+'" aria-pressed="'+!!d[k]+'">'+ic(icn)+'<span>'+lbl+'</span></button>';
-  const quick='<div class="qt">'+qb('vit','pill',T('Vitamins','Vitamines'))+qb('move','run',T('Move','Bouger'))+qb('water','drop',T('Water','Eau'))+qb('food','bowl',T('Food','Repas'))+qb('sun','sun',T('Sunlight','Soleil'))+'</div>';
+  const quick='<div class="qt">'+qb('vit','pill',T('Vitamins','Vitamines'))+qb('move','run',T('Move','Bouger'))+qb('water','drop',waterLbl())+qb('food','bowl',foodLbl())+qb('sun','sun',T('Sunlight','Soleil'))+'</div>';
   const nowK=cur&&cur.due?cur.a.k:'';
   const strip='<div class="strip" aria-label="'+T('Your day','Ta journée')+'">'+ANCH.map(a=>'<button class="chip '+(a.done(d)?'done':'')+' '+(a.k===nowK?'cur':'')+'" data-act="anchor" data-v="'+a.k+'">'+ic(a.icon)+'<b>'+hhmm(a.t())+'</b><span>'+T(a.short[0],a.short[1])+'</span></button>').join('')+'</div>';
   return '<div class="hello"><div class="grow"><h1>'+greet+'</h1><div class="muted">'+esc(date)+'</div></div><button class="crit" data-act="go" data-v="rewards" aria-label="'+T('Your companion','Ton compagnon')+'">'+critter(level())+'</button></div>'+
@@ -2008,6 +2008,39 @@ Object.assign(acts,{
  wLGo:el=>{const x=W().find(t=>t.id===el.dataset.id),tx=($('#fltxt').value||'').trim()||x.text,m=ui.fmin||0;ui.fw=x.id;ui.fp='w_'+x.id;ui.ftxt=tx;ui.fstart=Date.now();ui.fest=m;closeSheet();if(m)timerStart('proj','f:'+ui.fp,m*60000);go('focus')},
  wBitDone:()=>{const st=ui.fstart,es=ui.fest;ui.fw=null;const t=S.meta.timer;if(t&&t.kind==='proj')timerCancel();if(st&&es){const a=Math.max(1,Math.round((Date.now()-st)/60000));S.est.push({k:rt(),est:es,act:a});toast(T('You guessed '+es+' min, it took '+a+'.','Tu avais prévu '+es+' min, ça a pris '+a+'.'))}ui.fstart=null;ui.ftxt='';save();reward('step',{pts:15});go('home')},
  wTaskDone:()=>{const x=W().find(t=>t.id===ui.fw);ui.fw=null;ui.ftxt='';const t=S.meta.timer;if(t&&t.kind==='proj')timerCancel();if(x&&!x.done){x.done=true;save();reward('step',{pts:25})}go('home')}});
+
+/* ===== v18: meal slots + hydration ===== */
+const SLOTS=[['breakfast','🍳',['Breakfast','Petit-déj']],['lunch','🍲',['Lunch (main meal)','Déjeuner (repas principal)']],['snack','🥜',['Snack','Collation']],['dinner','🍽️',['Dinner','Dîner']]];
+const slotNow=()=>{const h=new Date().getHours();return h<11?'breakfast':h<15?'lunch':h<18?'snack':'dinner'};
+const mealCount=d=>['breakfast','lunch','dinner'].filter(s=>(d.slots&&d.slots[s])||(s==='breakfast'&&d.prot)).length;
+const glassN=d=>d.glass||(d.water?1:0);
+function hydTarget(d){let n=S.settings.waterBase||8;const r=[];if(d.move||(d.sport||[]).length){n+=2;r.push(['🏃',T('sport','sport')])}if(d.energy&&d.energy<=2){n+=2;r.push(['🪫',T('low energy','énergie basse')])}const sh=slp(today());if((d.sq&&d.sq<=2)||(sh&&sh<360)){n+=2;r.push(['😴',T('short or poor sleep','sommeil court ou mauvais')])}return{n:n,r:r}}
+function waterLbl(){return T('Water','Eau')+' '+glassN(Dg())+'/'+hydTarget(Dg()).n}
+function foodLbl(){return T('Food','Repas')+' '+mealCount(Dg())+'/3'}
+function glassSheet(){const d=Dg(),g=glassN(d),h=hydTarget(d);if(!g){closeSheet();return}
+ sheet('<h2>💧 '+g+' / '+h.n+' '+T('glasses','verres')+'</h2>'+(h.r.length?'<p class="small muted">'+T('Higher target today: ','Objectif plus haut aujourd’hui : ')+h.r.map(x=>x[0]+' '+x[1]).join(', ')+'</p>':'')+'<div class="bar"><i style="width:'+Math.min(100,Math.round(g/h.n*100))+'%"></i></div><div class="row"><button class="btn b-accent grow big" data-act="glass" data-v="1">+1</button><button class="btn grow big" data-act="glass" data-v="-1">−1</button></div>')}
+const DAYQ=[['🍔',['Fast food','Fast-food'],1,'w'],['🍬',['Sweets','Sucreries'],1,'w'],['🥜',['Nuts','Noix'],3,'p'],['🍎',['Fruit','Fruit'],3,''],['🥛',['Yogurt (any kind)','Yaourt (tout type)'],3,''],['🥚',['Eggs','Œufs'],4,'p'],['🍗',['Meat / fish','Viande / poisson'],4,'p'],['🥤',['Protein shake','Shake protéiné'],3,'p'],['🥗',['Salad / veggies','Salade / légumes'],4,'v'],['🍚',['Rice & dahl','Riz & dahl'],4,'p'],['🥣',['Congee','Congee'],4,'']];
+function foodSheet(){const f=ui.fd=ui.fd||{},req=dietReq(),d=Dg(),gl=dietOn('gluten'),sl=ui.fslot||slotNow(),sd=d.slots||{};
+ sheet('<h2>🍽️ '+T('What did you eat?','Qu’as-tu mangé ?')+'</h2><div class="chips" style="justify-content:flex-start">'+SLOTS.map(s=>'<button class="chp '+(sl===s[0]?'on':'')+'" data-act="fSlot" data-v="'+s[0]+'">'+s[1]+' '+T(s[2][0],s[2][1])+(sd[s[0]]?' ✓'+sd[s[0]]+'★':'')+'</button>').join('')+'</div>'+(sl==='breakfast'?'<p class="small muted" style="margin:0">'+T('Protein first (eggs, meat, shake, nuts). Sweet things can wait.','Les protéines d’abord (œufs, viande, shake, noix). Le sucré peut attendre.')+'</p>':'')+
+ '<div class="chips">'+[['🍞',['Bread','Pain'],gl?1:2,'']].concat(DAYQ).map(x=>'<button class="chp" data-act="fdQ" data-v="'+x[2]+'" data-f="'+x[3]+'">'+x[0]+' '+T(x[1][0],x[1][1])+' · '+x[2]+'★</button>').join('')+'</div>'+
+ '<div class="lbl" style="margin-top:6px">'+T('Or a real meal','Ou un vrai repas')+'</div>'+(req.length?'<p class="small muted">'+T('5★ needs: ','5★ : ')+req.map(x=>x[1]).join(' + ')+'</p><div class="chips">'+req.map(x=>'<button class="chp '+(f[x[0]]?'on':'')+'" data-act="fdT" data-v="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>':'')+
+ '<div class="faces">'+[1,2,3,4,5].map(n=>'<button class="face" style="font-size:18px;'+(n===5&&!dietOk(f)?'opacity:.35':'')+'" data-act="fdS" data-v="'+n+'">'+n+'★</button>').join('')+'</div>'+(d.food?'<button class="btn sm b-ghost" data-act="fdOff">'+T('Remove today’s food tick','Retirer la coche repas')+'</button>':''))}
+const olm3=logMeal;logMeal=function(n){const sl=ui.fslot||slotNow(),fl=ui.fd?Object.assign({},ui.fd):{};olm3(n);ui.fslot=null;const d=D();(d.slots=d.slots||{})[sl]=n;if(sl==='breakfast'&&fl.p){d.bfp=true;S.points+=10}save();
+ if(sl==='breakfast'&&fl.w)toast(T('Sweet starts can crash energy. Protein first next time? 💛','Un début sucré peut faire chuter l’énergie. Protéines d’abord la prochaine fois ? 💛'));render()};
+DTIP.dairy=['Coconut or soy yogurt and oat, soy or almond drinks are fine. Watch for hidden milk in labels.','Yaourt coco ou soja, boissons avoine, soja ou amande : parfait. Attention au lait caché dans les étiquettes.'];
+const odc=dietCard;dietCard=function(){const ws=weekStart(today());let bf=0,gl=0,days=0;for(let i=0;i<7;i++){const d=Dg(addDays(ws,i));if(d.bfp)bf++;if(glassN(d)){gl+=glassN(d);days++}}
+ return odc().replace(/<\/div>$/,'<div class="small">🧠 '+T('ADHD-friendly rhythm: protein breakfast (eggs, meat, shake, nuts), one main meal at lunch, a snack, then dinner. Sweets later in the day.','Rythme adapté TDAH : petit-déj protéiné (œufs, viande, shake, noix), un repas principal le midi, une collation, puis le dîner. Le sucré plus tard.')+'</div><div class="small muted">🍳 '+T('Protein breakfasts this week: ','Petits-déj protéinés cette semaine : ')+bf+'/7'+(days?' · 💧 '+T('avg ','moy. ')+Math.round(gl/days)+' '+T('glasses','verres'):'')+'</div><div class="trow"><label for="wb">💧 '+T('Water goal (glasses)','Objectif eau (verres)')+'</label><input type="number" id="wb" inputmode="numeric" style="width:90px" data-v3="waterBase" value="'+(S.settings.waterBase||8)+'"><span></span></div><p class="small muted" style="margin:0">'+T('The water goal rises by 2 on days with sport, low energy or poor sleep.','L’objectif d’eau monte de 2 les jours avec sport, énergie basse ou mauvais sommeil.')+'</p></div>')};
+const oao4=openAnchor;openAnchor=function(k){const it=S.day.find(x=>x.id===k);if(it&&it.type==='meal')ui.fslot=['lunch','dinner','snack'].includes(it.id)?it.id:null;oao4(k)};
+const ens3=ens;ens=function(){ens3();if(S.day&&!S.snackSeed){S.snackSeed=1;if(!S.day.some(x=>x.id==='snack')){S.day.push({id:'snack',type:'meal',e:'🥜',n:['Snack','Collation'],time:'16:30',dur:20,buf:0,icon:'bowl',on:true});syncAnch()}}};ens();
+setInterval(()=>{if(VD||isRest()||document.hidden||$('#sheet').classList.contains('open')||$('#nudge').classList.contains('show'))return;const n=new Date(),h=n.getHours()+n.getMinutes()/60;if(h<8.5||h>=20)return;const d=Dg(),t=hydTarget(d).n,exp=Math.floor(t*Math.min(1,(h-8)/12));if(glassN(d)>=exp-1||Date.now()-(S.meta.hydLast||0)<100*60000)return;S.meta.hydLast=Date.now();save();
+ nudgeCard('💧 '+T('Water time? '+glassN(d)+'/'+t+' so far.','Un peu d’eau ? '+glassN(d)+'/'+t+' pour l’instant.'),'<button class="btn sm b-accent" data-act="hydPlus">'+T('+1 glass','+1 verre')+'</button><button class="btn sm b-ghost" data-act="dlLater">'+T('Later','Plus tard')+'</button>')},60000);
+const otk=acts.tick;
+Object.assign(acts,{
+ fSlot:el=>{ui.fslot=el.dataset.v;foodSheet()},
+ fdQ:el=>{const f={};String(el.dataset.f||'').split('').forEach(c=>{if(c)f[c]=1});ui.fd=f;logMeal(Number(el.dataset.v))},
+ hydPlus:()=>{hideNudge();addGlass(1)},
+ tick:el=>{if(el.dataset.v==='food')ui.fslot=slotNow();otk(el)}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.v3==='waterBase'){S.settings.waterBase=Math.min(20,Math.max(4,parseInt(t.value)||8));save();render()}});
 
 start();
 })();
