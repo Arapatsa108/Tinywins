@@ -725,7 +725,7 @@ V.review=function(){
   return head(T('Today’s wins','Les victoires du jour'),true)+'<div class="stack"><div class="card">'+(w.length?w.map(x=>'<div class="li"><span class="tickbtn on" style="width:34px;height:34px;box-shadow:none">'+ic('check')+'</span><div class="tx">'+esc(x)+'</div></div>').join(''):'<p>'+T('You opened this app and gave today a chance. That counts.','Tu as ouvert cette appli et donné sa chance à la journée. Ça compte.')+'</p>')+'</div>'+
    (mv.length?'<div class="card flat soft row"><span style="font-size:34px">'+FACES[Math.round(mean(mv))-1]+'</span><div class="grow">'+T('Mood today','Humeur du jour')+'</div></div>':'')+
    '<div class="card" style="text-align:center"><h2 style="margin:0">'+T('You did enough today.','Tu en as fait assez aujourd’hui.')+'</h2></div>'+
-   (()=>{const tg=Dg(addDays(today(),1)).goal;return '<div class="card flat soft stack"><div class="lbl" style="margin:0">'+T('Tomorrow','Demain')+'</div>'+(tg?'<div class="goaltxt">'+esc(tg.text)+'</div>':'')+'<button class="btn '+(tg?'':'b-sun')+'" data-act="planTomorrow">'+ic('star')+(tg?T('Change tomorrow’s goal','Changer l’objectif de demain'):T('Plan tomorrow’s goal','Préparer l’objectif de demain'))+'</button></div>'})()+
+   (()=>{const tg=Dg(addDays(today(),1)).goal;return '<div class="card flat soft stack"><div class="lbl" style="margin:0">'+T('Tomorrow','Demain')+'</div>'+(tg?'<div class="goaltxt">'+esc(tg.text)+'</div>':'')+'<button class="btn '+(tg?'':'b-sun')+'" data-act="planTomorrow">'+ic('star')+(tg?T('Tomorrow’s goals','Objectifs de demain'):T('Plan tomorrow’s goals','Préparer les objectifs de demain'))+'</button></div>'})()+
    '<button class="btn b-accent big" data-act="reviewDone">'+(d.review?T('Back home','Retour'):T('Thank you, day','Merci, journée'))+'</button></div>'}
 V.recite=function(){
   return head(T('Recitations','Récitations'),false)+'<div class="stack">'+S.recs.map(recCard).join('')+'<button class="btn big" data-act="recNew">'+ic('plus')+T('Add a recitation','Ajouter une récitation')+'</button></div>'}
@@ -754,7 +754,7 @@ const wgGet=k=>S.wgoals[k]||[];
 const wgList=k=>S.wgoals[k]||(S.wgoals[k]=[]);
 function wgCard(){
   const off=ui.wgNext?1:0,k=wkKey(off),L=wgGet(k),done=L.filter(x=>x.done).length,carry=L.length===0?wgGet(addDays(k,-7)).filter(x=>!x.done):[];
-  return '<div class="card stack"><div class="row" style="flex-wrap:nowrap"><span style="color:var(--accent)">'+ic('star')+'</span><h2 class="grow" style="margin:0">'+T('My 3 goals','Mes 3 objectifs')+'</h2></div>'+
+  return '<div class="card stack"><div class="row" style="flex-wrap:nowrap"><span style="color:var(--accent)">'+ic('star')+'</span><h2 class="grow" style="margin:0">'+T('📅 This week’s 3 goals','📅 Les 3 objectifs de la semaine')+'</h2></div>'+
    '<div class="chips" style="justify-content:flex-start"><button class="chp '+(off?'':'on')+'" data-act="wgWeek" data-v="0">'+T('This week','Cette semaine')+'</button><button class="chp '+(off?'on':'')+'" data-act="wgWeek" data-v="1">'+T('Next week','Semaine prochaine')+'</button></div>'+
    (L.length?'<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+L.length+'" aria-valuenow="'+done+'"><i style="width:'+Math.round(done/L.length*100)+'%"></i></div>':'<p class="muted small" style="margin:0">'+T('Pick up to three big things for the week. Not a to-do list, just what matters most.','Choisis jusqu’à trois grandes choses pour la semaine. Pas une to-do list, juste l’essentiel.')+'</p>')+
    L.map(x=>'<div class="li"><button class="tickbtn '+(x.done?'on':'')+'" style="width:44px;height:44px" data-act="wgDone" data-k="'+k+'" data-id="'+x.id+'" aria-pressed="'+!!x.done+'" aria-label="'+T('Mark done','Marquer comme fait')+'">'+ic('check')+'</button><button class="plain goaltxt grow '+(x.done?'done':'')+'" data-act="wgEdit" data-k="'+k+'" data-id="'+x.id+'">'+esc(x.text)+'</button><button class="icbtn" style="box-shadow:none" data-act="wgDel" data-k="'+k+'" data-id="'+x.id+'" aria-label="'+T('Delete','Supprimer')+'">'+ic('trash')+'</button></div>'+wgStepsHtml(k,x)).join('')+
@@ -1179,7 +1179,7 @@ V.music=function(){
  S.music.cats.map(c=>{const L=S.music.tracks.filter(t=>t.cat===c.id);
   return '<div class="card stack"><div class="row" style="flex-wrap:nowrap"><h2 class="grow" style="margin:0">'+esc(c.name)+'</h2><button class="icbtn" data-act="catRen" data-id="'+c.id+'" aria-label="Rename">'+ic('edit')+'</button><button class="icbtn" data-act="catDel" data-id="'+c.id+'" aria-label="Delete">'+ic('trash')+'</button></div>'+
   (L.length?L.map(t=>'<div class="li"><button class="btn sm" data-act="mPlay" data-id="'+t.id+'">'+ic('play')+'</button><div class="tx">'+esc(t.title)+(t.type==='link'?' 🔗':'')+'</div><button class="icbtn" style="box-shadow:none;width:40px;height:40px" data-act="mDel" data-id="'+t.id+'" aria-label="Delete">'+ic('close')+'</button></div>').join(''):'<p class="muted small" style="margin:0">'+T('Empty.','Vide.')+'</p>')+
-  '<div class="row"><label class="btn sm" for="mf-'+c.id+'" style="cursor:pointer">'+ic('plus')+T('Files','Fichiers')+'</label><input type="file" class="mfile" id="mf-'+c.id+'" data-cat="'+c.id+'" accept="audio/*" multiple style="position:absolute;left:-9999px"><button class="btn sm" data-act="mLink" data-id="'+c.id+'">'+ic('plus')+T('Link','Lien')+'</button>'+(L.length?'<button class="btn sm b-accent" data-act="mLoop" data-id="'+c.id+'">'+ic('play')+T('Loop','Boucle')+'</button>':'')+'</div></div>'}).join('')+
+  '<div class="row"><label class="btn sm" for="mf-'+c.id+'" style="cursor:pointer">'+ic('plus')+T('Files','Fichiers')+'</label><input type="file" class="mfile" id="mf-'+c.id+'" data-cat="'+c.id+'" accept="audio/*,.mp3,.m4a,.aac,.wav" multiple style="position:absolute;left:-9999px"><button class="btn sm" data-act="mLink" data-id="'+c.id+'">'+ic('plus')+T('Link','Lien')+'</button>'+(L.length?'<button class="btn sm b-accent" data-act="mLoop" data-id="'+c.id+'">'+ic('play')+T('Loop','Boucle')+'</button>':'')+'</div></div>'}).join('')+
  '<button class="btn big" data-act="catNew">'+ic('plus')+T('New category','Nouvelle catégorie')+'</button></div>'}
 async function addFiles(inp){const cat=inp.dataset.cat;for(const f of inp.files){const id=uid();await idbPut(id,f);S.music.tracks.push({id,cat,title:f.name.replace(/\.[^.]+$/,''),type:'file'})}inp.value='';save();render()}
 /* stuck box */
@@ -1361,7 +1361,7 @@ function foodSheet(){const f=ui.fd=ui.fd||{v:0,p:0,g:0},ok=f.v&&f.p&&f.g,d=Dg();
  sheet('<h2>🍽️ '+T('What did you eat?','Qu’as-tu mangé ?')+'</h2><div class="chips">'+[['🍔',T('Fast food','Fast-food'),1],['🍬',T('Sweets','Sucreries'),1],['🍞',T('Bread','Pain'),2],['🥜',T('Nuts','Noix'),3],['🍎',T('Fruit','Fruit'),3],['🥛',T('Yogurt','Yaourt'),3]].map(x=>'<button class="chp" data-act="fdQ" data-v="'+x[2]+'">'+x[0]+' '+x[1]+' · '+x[2]+'★</button>').join('')+'</div>'+
  '<div class="lbl" style="margin-top:6px">'+T('Or a real meal','Ou un vrai repas')+'</div><p class="small muted">'+T('5★ needs 2+ veggies, protein and no gluten (bread has gluten).','5★ : 2+ légumes, protéines et sans gluten (le pain contient du gluten).')+'</p><div class="chips">'+[['v',T('2+ veggies','2+ légumes')],['p',T('Protein','Protéines')],['g',T('No gluten','Sans gluten')]].map(x=>'<button class="chp '+(f[x[0]]?'on':'')+'" data-act="fdT" data-v="'+x[0]+'">'+x[1]+'</button>').join('')+'</div><div class="faces">'+[1,2,3,4,5].map(n=>'<button class="face" style="font-size:18px;'+(n===5&&!ok?'opacity:.35':'')+'" data-act="fdS" data-v="'+n+'">'+n+'★</button>').join('')+'</div>'+(d.food?'<button class="btn sm b-ghost" data-act="fdOff">'+T('Remove today’s food tick','Retirer la coche repas')+'</button>':''))}
 function winsCard(){const d=Dg(),w=wins(d,today()),tg=Dg(addDays(today(),1)).goal;if(d.prot)w.unshift('🥚 '+T('Morning protein','Protéines du matin'));if(d.quests)w.push('🐲 '+d.quests+' '+T('grown-up quest(s) defeated','quête(s) d’adulte vaincue(s)'));
- return '<div class="card"><h2>'+T('Today’s wins','Victoires du jour')+'</h2>'+(w.length?w.map(x=>'<div class="li"><span class="tickbtn on" style="width:30px;height:30px;box-shadow:none">'+ic('check')+'</span><div class="tx">'+esc(x)+'</div></div>').join(''):'<p>'+T('You opened this app. That counts.','Tu as ouvert l’appli. Ça compte.')+'</p>')+'<div class="row"><button class="btn sm" data-act="planTomorrow">'+ic('star')+(tg?T('Change tomorrow’s goal','Changer l’objectif de demain'):T('Plan tomorrow','Préparer demain'))+'</button><button class="btn sm b-accent" data-act="reviewDone">'+(d.review?T('Back home','Retour'):T('Thank you, day','Merci, journée'))+'</button></div></div>'}
+ return '<div class="card"><h2>'+T('Today’s wins','Victoires du jour')+'</h2>'+(w.length?w.map(x=>'<div class="li"><span class="tickbtn on" style="width:30px;height:30px;box-shadow:none">'+ic('check')+'</span><div class="tx">'+esc(x)+'</div></div>').join(''):'<p>'+T('You opened this app. That counts.','Tu as ouvert l’appli. Ça compte.')+'</p>')+'<div class="row"><button class="btn sm" data-act="planTomorrow">'+ic('star')+(tg?T('Tomorrow’s goals','Objectifs de demain'):T('Plan tomorrow','Préparer demain'))+'</button><button class="btn sm b-accent" data-act="reviewDone">'+(d.review?T('Back home','Retour'):T('Thank you, day','Merci, journée'))+'</button></div></div>'}
 const or3=V.rewards;V.rewards=function(){return or3().replace('<div class="stack">','<div class="stack">'+winsCard())};
 V.review=function(){return V.rewards()};
 const os3=V.settings;V.settings=function(){const o=V.opts().replace(/^[\s\S]*?<div class="stack">/,'').replace(/<\/div>$/,'');return os3().replace('<div class="stack">','<div class="stack">'+o)};
@@ -1423,7 +1423,7 @@ Object.assign(acts,{
 /* ===== v6: compact Today ===== */
 {const st=document.createElement('style');st.textContent='.hm .card{padding:10px 12px}.hm .stack{gap:8px}.hm .card>.lbl{display:none}.hm .hello{margin-bottom:8px;gap:8px}.hm .hello h1{font-size:22px}.hm .hello .muted{font-size:13px}.hm .crit{width:42px;height:42px}.hm .now{gap:6px}.hm .now .t{font-size:18px;min-width:0}.hm .btn{min-height:42px;font-size:15px}.hm .btn.big{min-height:44px;font-size:16px}.hm .tickbtn{width:38px;height:38px}.hm .goaltxt{font-size:17px}.hm .icbtn{width:38px;height:38px}.hm .qb{padding:6px 2px;font-size:10.5px;gap:2px}.hm .qb svg{width:22px;height:22px}.hm .chip{padding:4px 6px;min-width:62px}.hm .strip{padding-bottom:4px}.hm .plain.small{margin-top:6px!important;font-size:13px}.hm .row{gap:8px}';document.head.appendChild(st)}
 function dayStrip(){if(VD)return '';const n=nowMin(),a=420,b=Math.max(a+60,TM('lights')),p=Math.max(0,Math.min(1,(n-a)/(b-a))),left=Math.max(0,b-n);
- return '<div class="row" style="flex-wrap:nowrap;gap:8px;margin-bottom:8px" role="img" aria-label="'+T('Day left','Reste du jour')+' '+Math.round((1-p)*100)+'%"><div class="bar grow" style="height:10px;border-width:2px"><i style="width:'+Math.round(p*100)+'%;background:var(--sun)"></i></div><span class="small muted" style="font-size:12px;flex:none">'+(left?Math.floor(left/60)+'h'+pad(left%60):'🌙')+'</span></div>'}
+ return '<div class="row" style="flex-wrap:nowrap;gap:8px;margin-bottom:8px" role="img" aria-label="'+T('Day left','Reste du jour')+' '+Math.round((1-p)*100)+'%"><div class="bar grow" style="height:10px;border-width:2px"><i style="width:'+Math.round((1-p)*100)+'%;margin-left:'+Math.round(p*100)+'%;background:var(--sun)"></i></div><span class="small muted" style="font-size:12px;flex:none">'+(left?Math.floor(left/60)+'h'+pad(left%60):'🌙')+'</span></div>'}
 const oh5=V.home;V.home=function(){let s=oh5();
  s=s.replace(/<div class="lbl">([^<]*)<\/div><div class="t">([^<]*)<\/div>(?:<div class="muted">[^<]*<\/div>)?/,(m,l,t)=>'<div class="row" style="flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:8px"><div class="t">'+t+'</div><span class="pill" style="font-size:12px;flex:none">'+l+'</span></div>');
  return '<div class="hm">'+dayStrip()+s+'</div>'};
@@ -1434,7 +1434,7 @@ MSG.quest=[['Quest complete! The dragon is defeated. 🐲','Quête accomplie ! L
 function dragon(){const e=document.createElement('div');e.id='drg';e.innerHTML='<b>🐲</b>'+[...Array(8)].map((_,i)=>{const a=i*Math.PI/4;return '<i style="--x:'+Math.round(Math.cos(a)*140)+'px;--y:'+Math.round(Math.sin(a)*140)+'px">✨</i>'}).join('');document.body.appendChild(e);setTimeout(()=>e.remove(),1900)}
 const Q=()=>S.quests||(S.quests=[]);
 V.ptask=V.project;TABOF.ptask='project';BACK.ptask='project';TABOF.week='project';TABOF.cal='cal';TABOF.history='cal';TABOF.rewards='cal';TABOF.review='cal';TABOF.cyccal='cal';BACK.cyccal='cal';
-function goalBlock(){const g=Dg().goal;return '<div class="card stack"><div class="lbl" style="margin:0">⭐ '+T('Today’s goal','Objectif du jour')+'</div>'+(g?'<div class="goalrow"><button class="tickbtn '+(g.done?'on':'')+'" data-act="goalDone" aria-pressed="'+!!g.done+'" aria-label="Done">'+ic('check')+'</button><div class="grow"><div class="goaltxt '+(g.done?'done':'')+'">'+esc(g.text)+'</div>'+(g.parent?'<div class="small muted">'+esc(g.parent)+'</div>':'')+'</div><button class="icbtn" data-act="goalSheet" aria-label="Change">'+ic('edit')+'</button></div>':'<button class="btn big b-sun" data-act="goalSheet">'+ic('star')+T('Choose one small goal','Choisir un petit objectif')+'</button>')+'</div>'}
+function goalBlock(){const g=Dg().goal;return '<div class="card stack"><div class="lbl" style="margin:0">⭐ '+T('Today’s goal','Objectif du jour')+'</div>'+(g?'<div class="goalrow"><button class="tickbtn '+(g.done?'on':'')+'" data-act="goalDone" aria-pressed="'+!!g.done+'" aria-label="Done">'+ic('check')+'</button><div class="grow"><div class="goaltxt '+(g.done?'done':'')+'">'+esc(g.text)+'</div>'+(g.parent?'<div class="small muted">'+esc(g.parent)+'</div>':'')+'</div><button class="icbtn" data-act="goalSheet" aria-label="Change">'+ic('edit')+'</button></div>':'<button class="btn big b-sun" data-act="goalSheet">'+ic('star')+T('Choose today’s goals (up to 3)','Choisir les objectifs du jour (jusqu’à 3)')+'</button>')+'</div>'}
 function questBlock(){const o=Q().filter(q=>!q.done),dn=Q().length-o.length;
  return '<div class="card stack"><div class="row" style="flex-wrap:nowrap"><span style="font-size:24px">🐲</span><h2 class="grow" style="margin:0">'+T('Grown-up quests','Quêtes d’adulte')+'</h2><button class="icbtn" data-act="questAdd" aria-label="Add">'+ic('plus')+'</button></div><p class="muted small" style="margin:0">'+T('The must-do, boring stuff. Defeat one for a big reward.','Les corvées obligatoires. Une vaincue = grosse récompense.')+'</p>'+
  (o.length?o.map(q=>'<div class="li"><button class="tickbtn" style="width:42px;height:42px;box-shadow:none" data-act="questDone" data-id="'+q.id+'" aria-label="Defeat">'+ic('check')+'</button><div class="tx">'+esc(q.text)+'</div><button class="icbtn" style="box-shadow:none;width:36px;height:36px" data-act="questDel" data-id="'+q.id+'" aria-label="Delete">'+ic('trash')+'</button></div>').join(''):'<div class="small muted">'+T('No quests. Add them before you forget!','Aucune quête. Ajoute-les avant d’oublier !')+'</div>')+(dn?'<div class="small muted">🏅 '+dn+' '+T('defeated','vaincues')+'</div>':'')+'</div>'}
@@ -1478,7 +1478,7 @@ function dayStrip(){return ''}
 const dfx=document.createElement('div');dfx.id='dayfix';dfx.setAttribute('role','img');document.body.appendChild(dfx);
 function updDay(){const n=nowMin(),a=420,b=Math.max(a+60,TM('lights')),p=Math.max(0,Math.min(1,(n-a)/(b-a))),left=Math.max(0,b-n);
  dfx.setAttribute('aria-label',T('Day left','Reste du jour')+' '+Math.round((1-p)*100)+'%');
- dfx.innerHTML='<span class="l">'+T('Day left','Reste du jour')+'</span><div class="bar"><i style="width:'+Math.round(p*100)+'%;background:var(--sun)"></i></div><span class="r">'+(left?Math.floor(left/60)+'h'+pad(left%60)+' '+T('to lights off','avant extinction'):'🌙 '+T('rest','repos'))+'</span>'}
+ dfx.innerHTML='<span class="l">'+T('Day left','Reste du jour')+'</span><div class="bar"><i style="width:'+Math.round((1-p)*100)+'%;margin-left:'+Math.round(p*100)+'%;background:var(--sun)"></i></div><span class="r">'+(left?Math.floor(left/60)+'h'+pad(left%60)+' '+T('to lights off','avant extinction'):'🌙 '+T('rest','repos'))+'</span>'}
 {const orr=render;render=function(){orr();updDay()}}
 setInterval(updDay,30000);updDay();
 
@@ -1718,7 +1718,7 @@ function setGoal(text,ref,parent,extra){text=String(text||'').trim();if(!text)re
  const k=text.toLowerCase();let g0=S.goals.find(x=>x.text.toLowerCase()===k);if(g0){g0.used++;g0.last=today()}else S.goals.push({id:uid(),text:text,used:1,last:today()});
  d.goals.push(Object.assign({text:text,done:false,ref:ref||null,parent:parent||''},extra||{}));d.goal=d.goals[0];ui.goalDay=null;save();closeSheet();render();toast(day!==today()?T('Tomorrow’s goal is set.','Objectif de demain choisi.'):T('Goal set. Small and mighty.','Objectif choisi. Petit mais costaud.'))}
 function goalsCard(){const L=Dg().goals||[];
- return '<div class="card stack"><div class="lbl" style="margin:0">⭐ '+T('Today’s goals','Objectifs du jour')+' ('+L.length+'/3)</div>'+L.map((g,i)=>'<div class="goalrow"><button class="tickbtn '+(g.done?'on':'')+'" data-act="goalTick" data-i="'+i+'" aria-pressed="'+!!g.done+'" aria-label="Done">'+ic('check')+'</button><div class="grow" style="min-width:0"><div class="goaltxt '+(g.done?'done':'')+'">'+esc(g.text)+'</div>'+(g.parent?'<div class="small muted">'+esc(g.parent)+'</div>':'')+'</div><button class="icbtn" data-act="goalRm" data-i="'+i+'" aria-label="Remove">'+ic('close')+'</button></div>').join('')+(L.length<3?'<button class="btn '+(L.length?'sm':'big b-sun')+'" data-act="goalSheet">'+ic('star')+(L.length?T('Add a goal','Ajouter un objectif'):T('Choose one small goal','Choisir un petit objectif'))+'</button>':'')+'</div>'}
+ return '<div class="card stack"><div class="lbl" style="margin:0">⭐ '+T('Today’s goals','Objectifs du jour')+' ('+L.length+'/3)</div>'+L.map((g,i)=>'<div class="goalrow"><button class="tickbtn '+(g.done?'on':'')+'" data-act="goalTick" data-i="'+i+'" aria-pressed="'+!!g.done+'" aria-label="Done">'+ic('check')+'</button><div class="grow" style="min-width:0"><div class="goaltxt '+(g.done?'done':'')+'">'+esc(g.text)+'</div>'+(g.parent?'<div class="small muted">'+esc(g.parent)+'</div>':'')+'</div><button class="icbtn" data-act="goalRm" data-i="'+i+'" aria-label="Remove">'+ic('close')+'</button></div>').join('')+(L.length<3?'<button class="btn '+(L.length?'sm':'big b-sun')+'" data-act="goalSheet">'+ic('star')+(L.length?T('Add a goal','Ajouter un objectif'):T('Choose today’s goals (up to 3)','Choisir les objectifs du jour (jusqu’à 3)'))+'</button>':'')+'</div>'}
 function goalBlock(){return goalsCard()}
 function toggleGoal(i){const d=D(),g=(d.goals||[])[i];if(!g)return;
  const rs=()=>{if(!g.ref||!g.ref.k)return null;const gl=wgFind(g.ref.k,g.ref.g);return gl&&(gl.steps||[]).find(x=>x.id===g.ref.s)};
@@ -2054,7 +2054,7 @@ const odc=dietCard;dietCard=function(){const ws=weekStart(today());let bf=0,gl=0
  return odc().replace(/<\/div>$/,'<div class="small">🧠 '+T('ADHD-friendly rhythm: protein breakfast (eggs, meat, shake, nuts), one main meal at lunch, a snack, then dinner. Sweets later in the day.','Rythme adapté TDAH : petit-déj protéiné (œufs, viande, shake, noix), un repas principal le midi, une collation, puis le dîner. Le sucré plus tard.')+'</div><div class="small muted">🍳 '+T('Protein breakfasts this week: ','Petits-déj protéinés cette semaine : ')+bf+'/7'+(days?' · 💧 '+T('avg ','moy. ')+Math.round(gl/days)+' '+T('glasses','verres'):'')+'</div><div class="trow"><label for="wb">💧 '+T('Water goal (glasses)','Objectif eau (verres)')+'</label><input type="number" id="wb" inputmode="numeric" style="width:90px" data-v3="waterBase" value="'+(S.settings.waterBase||8)+'"><span></span></div><p class="small muted" style="margin:0">'+T('The water goal rises by 2 on days with sport, low energy or poor sleep.','L’objectif d’eau monte de 2 les jours avec sport, énergie basse ou mauvais sommeil.')+'</p></div>')};
 const oao4=openAnchor;openAnchor=function(k){const it=S.day.find(x=>x.id===k);if(it&&it.type==='meal')ui.fslot=['lunch','dinner','snack'].includes(it.id)?it.id:null;oao4(k)};
 const ens3=ens;ens=function(){ens3();if(S.day&&!S.snackSeed){S.snackSeed=1;if(!S.day.some(x=>x.id==='snack')){S.day.push({id:'snack',type:'meal',e:'🥜',n:['Snack','Collation'],time:'16:30',dur:20,buf:0,icon:'bowl',on:true});syncAnch()}}};ens();
-setInterval(()=>{if(VD||isRest()||document.hidden||$('#sheet').classList.contains('open')||$('#nudge').classList.contains('show'))return;const n=new Date(),h=n.getHours()+n.getMinutes()/60;const d=Dg(),wk=(d.wake?tmin(d.wake):TM('checkin'))/60,cut=(TM('lights')-180)/60,t=hydTarget(d).n,g=glassN(d),since=Date.now()-(S.meta.hydLast||0);if(h<wk+.25||h>=cut||g>=t)return;const exp=Math.ceil(t*Math.min(1,(h-wk)/Math.max(1,cut-wk))),last=cut-h<=.75;if(since<(last?25:g<exp?50:80)*60000)return;S.meta.hydLast=Date.now();save();
+setInterval(()=>{if(VD||isRest()||document.hidden||$('#sheet').classList.contains('open')||$('#nudge').classList.contains('show'))return;const n=new Date(),h=n.getHours()+n.getMinutes()/60;const d=Dg(),wk=(d.wake?tmin(d.wake):TM('checkin'))/60,cut=(TM('lights')-180)/60,t=hydTarget(d).n,g=glassN(d),since=Date.now()-(S.meta.hydLast||0);if(h<wk+.25||h>=cut||g>=t)return;const exp=Math.ceil(t*Math.min(1,(h-wk)/Math.max(1,cut-wk))),last=cut-h<=.75;if(since<(last?20:g<exp?30:45)*60000)return;S.meta.hydLast=Date.now();save();
  nudgeCard('💧 '+(last?T('Last call for water! '+g+'/'+t+'. After '+hhmm(cut*60)+' we stop drinking, for better sleep.','Dernier appel pour l’eau ! '+g+'/'+t+'. Après '+hhmm(cut*60)+' on arrête de boire, pour mieux dormir.'):T('Water time! '+g+'/'+t+'. Drink as much as you can before '+hhmm(cut*60)+'.','L’heure de l’eau ! '+g+'/'+t+'. Bois le plus possible avant '+hhmm(cut*60)+'.')),'<button class="btn sm b-accent" data-act="hydPlus">'+T('+1 glass','+1 verre')+'</button><button class="btn sm b-ghost" data-act="dlLater">'+T('Later','Plus tard')+'</button>')},60000);
 const otk=acts.tick;
 Object.assign(acts,{
@@ -2092,7 +2092,7 @@ V.evening=function(){const d=Dg(),g=d.grat||[],tg=Dg(addDays(today(),1)).goal,gl
   tk('food','bowl',T('Did you eat today?','Tu as mangé aujourd’hui ?'))+tk('water','drop',T('Did you drink enough?','Tu as assez bu ?'))+tk('move','run',T('Did you move your body?','Tu as bougé ?'))+
   '<div class="card stack"><h2 style="margin:0">🙏 '+T('Gratitude for today','Gratitude du jour')+'</h2><p class="muted small" style="margin:0">'+T('One is enough. Small things count: a coffee, a message, a nap.','Une suffit. Les petites choses comptent : un café, un message, une sieste.')+'</p>'+gi(0)+gi(1)+gi(2)+'</div>'+
   (gl.length?'<div class="card"><h2>'+T('Today’s goals','Objectifs du jour')+'</h2>'+gl.map(x=>'<div class="small">'+(x.done?'✅ ':'⬜ ')+esc(x.text)+'</div>').join('')+'<p class="muted small">'+T('Unfinished ones can move to tomorrow when you finish.','Ceux pas finis pourront passer à demain à la fin.')+'</p></div>':'')+
-  '<div class="card flat soft stack"><div class="lbl" style="margin:0">'+T('Tomorrow','Demain')+'</div>'+(tg?'<div class="goaltxt">'+esc(tg.text)+'</div>':'')+'<button class="btn '+(tg?'':'b-sun')+'" data-act="planTomorrow">'+ic('star')+(tg?T('Change tomorrow’s goal','Changer l’objectif de demain'):T('Plan tomorrow’s goal','Préparer l’objectif de demain'))+'</button></div>'+
+  '<div class="card flat soft stack"><div class="lbl" style="margin:0">'+T('Tomorrow','Demain')+'</div>'+(tg?'<div class="goaltxt">'+esc(tg.text)+'</div>':'')+'<button class="btn '+(tg?'':'b-sun')+'" data-act="planTomorrow">'+ic('star')+(tg?T('Tomorrow’s goals','Objectifs de demain'):T('Plan tomorrow’s goals','Préparer les objectifs de demain'))+'</button></div>'+
   '<button class="btn b-accent big" data-act="eveDone">'+(d.eve?T('Back home','Retour'):T('Thank you, day','Merci, journée'))+'</button></div>'};
 function eveSave(){if(view!=='evening')return;const d=D(),g=[0,1,2].map(i=>{const e=$('#gr'+i);return e?e.value.trim():''});d.grat=g;const n=$('#enote');if(n)d.enote=n.value;save()}
 ['change','input'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(t.dataset&&t.dataset.ev)eveSave()}));
@@ -2264,7 +2264,7 @@ setTimeout(goalShow,2600);setInterval(goalShow,60000);
 const owk30=acts.wakeNow,owe30=acts.wakeEarly;
 Object.assign(acts,{wakeNow:el=>{owk30(el);setTimeout(goalShow,400)},wakeEarly:el=>{owe30(el);setTimeout(goalShow,400)}});
 const ock30=V.checkin;V.checkin=function(){const d=Dg(),g=(d.goals&&d.goals.length?d.goals:(d.goal?[d.goal]:[]));
- return ock30().replace('<div class="stack">','<div class="stack"><div class="card stack" style="border-color:var(--sun);border-width:4px"><div class="lbl" style="margin:0">⭐ '+T('Your goal today','Ton objectif du jour')+'</div>'+(g.length?g.map(x=>'<div class="goaltxt">'+(x.done?'✅ ':'')+esc(x.text)+'</div>').join(''):'<button class="btn b-sun" data-act="goalSheet">'+T('What is the one thing for today?','Quelle est LA chose du jour ?')+'</button>')+'</div>')};
+ return ock30().replace('<div class="stack">','<div class="stack"><div class="card stack" style="border-color:var(--sun);border-width:4px"><div class="lbl" style="margin:0">⭐ '+T('Your goal today','Ton objectif du jour')+'</div>'+(g.length?g.map(x=>'<div class="goaltxt">'+(x.done?'✅ ':'')+esc(x.text)+'</div>').join(''):'<button class="btn b-sun" data-act="goalSheet">'+T('What matters today? (up to 3)','Qu’est-ce qui compte aujourd’hui ? (jusqu’à 3)')+'</button>')+'</div>')};
 /* My day: weekdays + bell per item */
 const WDL=()=>T('S,M,T,W,T,F,S','D,L,M,M,J,V,S').split(',');
 dayCard=function(){const st=S.settings,L=WDL(),ord=[1,2,3,4,5,6,0];
@@ -2319,7 +2319,7 @@ function snTime(){const z=SNK(),l=Math.max(0,z.end-Date.now()),e=$('#sntm');if(e
 let snIv=null;
 function snLoop(){clearInterval(snIv);snIv=setInterval(()=>{if(view!=='snake'||document.hidden){if(view!=='snake')clearInterval(snIv);return}
  if(snTime()<=0){clearInterval(snIv);snDone();return}if(!sg||sg.over||!sg.go)return;
- sg.d=sg.nd;const h=[sg.b[0][0]+sg.d[0],sg.b[0][1]+sg.d[1]];
+ sg.d=sg.nd;const ob=p=>p[0]<0||p[1]<0||p[0]>=sg.n||p[1]>=sg.n,nx=d=>[sg.b[0][0]+d[0],sg.b[0][1]+d[1]];let h=nx(sg.d);if(ob(h)){const r=[-sg.d[1],sg.d[0]],l=[sg.d[1],-sg.d[0]];sg.d=ob(nx(r))?l:r;sg.nd=sg.d;h=nx(sg.d)}
  if(h[0]<0||h[1]<0||h[0]>=sg.n||h[1]>=sg.n||sg.b.some(c=>c[0]===h[0]&&c[1]===h[1])){sg.over=true;const z=SNK();if(sg.sc>z.best){z.best=sg.sc;save()}const o=$('#snov');if(o){o.style.display='flex';o.innerHTML='<button class="btn b-accent big" style="width:auto;padding:0 28px" data-act="snAgain">'+T('Play again','Rejouer')+'</button>'}return}
  sg.b.unshift(h);if(h[0]===sg.f[0]&&h[1]===sg.f[1]){sg.sc++;snFood()}else sg.b.pop();snDraw()},160)}
 function snDir(dx,dy){if(!sg)return;if(!sg.go){sg.go=true;const o=$('#snov');if(o)o.style.display='none'}if(sg.d[0]===-dx&&sg.d[1]===-dy)return;sg.nd=[dx,dy]}
@@ -2362,8 +2362,26 @@ const TIB=(()=>{
  function monthOf(n){const c=Math.floor((65*n-78)/67);for(let sm=c-2;sm<=c+3;sm++){if(Nsm(sm)===n)return{sm,leap:false};if(dbl(sm)&&Nsm(sm)-1===n)return{sm,leap:true}}return null}
  function fromJD(jd){const n0=Math.floor((jd-M0)/M1);for(let n=n0-1;n<=n0+2;n++){let prev=jdOf(30,n-1);for(let d=1;d<=30;d++){const j=jdOf(d,n);if(j>=jd&&prev<jd){const mo=monthOf(n);if(!mo)return null;const wy=806+Math.floor((mo.sm+2)/12),m=((mo.sm+2)%12+12)%12+1;return{year:wy+127,wy,month:m,leapMonth:mo.leap,dbl:dbl(mo.sm),day:d,leapDay:j>jd}}prev=j}}return null}
  function fromDate(k){const p=k.split('-').map(Number);return fromJD(Date.UTC(p[0],p[1]-1,p[2])/864e5+2440588)}
- return {fromDate,fromJD,jdOf};
+ return {fromDate,fromJD,jdOf,monthOf,dbl};
 })();
+// Bhutanese (Drukpa) variant + daily element combination
+const DRK=(()=>{
+ const M1=167025/5656,M2=M1/30,S1=65/804,S2=S1/30,A1=253/3528,A2=1/28,MT=[0,5,10,15,19,22,24,25],ST=[0,6,10,11],K=11727;
+ const SYS={phug:{M0:2015501+4783/5656,S0:743/804,A0:475/3528,off:0},druk:{M0:2361807+52/707,S0:1/67,A0:17/147,off:K}};
+ const fr=x=>x-Math.floor(x);
+ const mti=i=>{i=((i%28)+28)%28;return i<=7?MT[i]:i<=14?MT[14-i]:i<=21?-MT[i-14]:-MT[28-i]};
+ const sti=i=>{i=((i%12)+12)%12;return i<=3?ST[i]:i<=6?ST[6-i]:i<=9?-ST[i-6]:-ST[12-i]};
+ const tab=(f,x)=>{const a=f(Math.floor(x)),b=f(Math.floor(x)+1);return a+(b-a)*fr(x)};
+ const sunEq=(c,d,n)=>tab(sti,12*fr(n*S1+d*S2+c.S0-1/4));
+ const tdate=(c,d,n)=>n*M1+d*M2+c.M0+tab(mti,28*fr(n*A1+d*A2+c.A0))/60-sunEq(c,d,n)/60;
+ const tsun=(c,d,n)=>n*S1+d*S2+c.S0-sunEq(c,d,n)/(27*60);
+ function day(jd,sys){const c=SYS[sys]||SYS.druk,n0=Math.floor((jd-c.M0)/M1);
+  for(let n=n0-1;n<=n0+2;n++){let prev=Math.floor(tdate(c,30,n-1));for(let d=1;d<=30;d++){const t=tdate(c,d,n),j=Math.floor(t);if(j>=jd&&prev<jd){
+   const mo=fr(tsun(c,d,n)+d/30-(t-jd)/27),man=Math.floor(27*mo)%27;
+   return{n:n+c.off,day:d,leapDay:j>jd,man}}prev=j}}return null}
+ return {day};
+})();
+ DRK.date=k=>{const p=k.split('-').map(Number),jd=Date.UTC(p[0],p[1]-1,p[2])/864e5+2440588,x=DRK.day(jd,'druk');if(!x)return null;const mo=TIB.monthOf(x.n);if(!mo)return null;const wy=806+Math.floor((mo.sm+2)/12);return{year:wy+127,wy,month:((mo.sm+2)%12+12)%12+1,leapMonth:mo.leap,dbl:TIB.dbl(mo.sm),day:x.day,leapDay:x.leapDay,man:x.man}};
 
 /* -- going to sleep now: registers now + 5 min -- */
 const old34=acts.lightsDone;
@@ -2374,7 +2392,7 @@ const oe34=V.evening;V.evening=function(){return oe34().replace(/<\/div>$/,'<but
 const odo34=doneOf;doneOf=function(it,d){return (it.type==='goal'&&d.noGoal&&!(d.goals&&d.goals.length))||odo34(it,d)};
 const ogs34=goalSheet;goalSheet=function(day){ogs34(day);const k=gd(),dd=Dg(k),h=$('#sheetIn h2');if(!h||(dd.goals&&dd.goals.length>=3))return;
  h.insertAdjacentHTML('afterend','<p class="small muted" style="margin:0 0 6px">'+T('Pick up to 3 goals, or none.','Choisis jusqu’à 3 objectifs, ou aucun.')+'</p>'+(dd.goals&&dd.goals.length?'':'<button class="btn '+(dd.noGoal?'b-mint':'b-ghost')+'" data-act="noGoal">🌿 '+(dd.noGoal?T('Nothing today ✓','Rien aujourd’hui ✓'):T('Nothing today, and that’s fine','Rien aujourd’hui, et c’est très bien'))+'</button>'))};
-const ock34=V.checkin;V.checkin=function(){const d=Dg();let s=ock34();if(d.noGoal&&!(d.goals&&d.goals.length))s=s.replace('<button class="btn b-sun" data-act="goalSheet">'+T('What is the one thing for today?','Quelle est LA chose du jour ?')+'</button>','<div class="goaltxt">🌿 '+T('No goal today. Resting is allowed.','Pas d’objectif aujourd’hui. Se reposer est permis.')+'</div><button class="btn sm b-ghost" data-act="goalSheet">'+T('Pick one anyway','En choisir un quand même')+'</button>');return s};
+const ock34=V.checkin;V.checkin=function(){const d=Dg();let s=ock34();if(d.noGoal&&!(d.goals&&d.goals.length))s=s.replace('<button class="btn b-sun" data-act="goalSheet">'+T('What matters today? (up to 3)','Qu’est-ce qui compte aujourd’hui ? (jusqu’à 3)')+'</button>','<div class="goaltxt">🌿 '+T('No goal today. Resting is allowed.','Pas d’objectif aujourd’hui. Se reposer est permis.')+'</div><button class="btn sm b-ghost" data-act="goalSheet">'+T('Pick one anyway','En choisir un quand même')+'</button>');return s};
 const ogsh34=goalShow;goalShow=function(){const d=S.days[rt()]||EMPTY;if(d.noGoal&&!(d.goals&&d.goals.length)){S.meta.goalShow=rt();return}ogsh34()};
 /* -- really celebrate when goals are done -- */
 const PARTY=[['💃','Dance to one favourite song, loud','Danse sur une chanson préférée, fort'],['🍫','A real treat you enjoy','Une vraie gourmandise que tu aimes'],['📞','Tell someone you trust what you did','Raconte à quelqu’un de confiance ce que tu as fait'],['🚶','A walk outside, phone in pocket','Une marche dehors, téléphone en poche'],['🛁','A long shower or bath','Une longue douche ou un bain'],['🎵','Your favourite music, eyes closed, 5 minutes','Ta musique préférée, yeux fermés, 5 minutes']];
@@ -2407,12 +2425,12 @@ const orc34=V.recite;V.recite=function(){let s=orc34();const R='<div class="row"
 const SPM=[[8,'💊','Medicine Buddha Day','Jour du Bouddha de Médecine'],[10,'🪷','Guru Rinpoche Day','Jour de Guru Rinpoché'],[15,'🌕','Full moon · Amitabha Day','Pleine lune · Jour d’Amitabha'],[25,'💃','Dakini Day','Jour des Dakinis'],[29,'🛡️','Dharma Protector Day','Jour des Protecteurs'],[30,'🌑','New moon · Shakyamuni Day','Nouvelle lune · Jour de Shakyamouni']];
 const SPA=[['1-1','🎆','Losar, Tibetan New Year','Losar, Nouvel An tibétain'],['1-15','✨','Chötrul Düchen','Chötrul Düchen'],['4-15','🌕','Saga Dawa Düchen','Saga Dawa Düchen'],['6-4','☸️','Chökhor Düchen','Chökhor Düchen'],['6-10','🪷','Guru Rinpoche’s birthday','Anniversaire de Guru Rinpoché'],['9-22','🌈','Lhabab Düchen','Lhabab Düchen']];
 const ens34=ens;ens=function(){ens34();if(!S.tib){S.tib={show:true,tt:'19:00',sp:{}};SPM.forEach(x=>S.tib.sp['m'+x[0]]={on:x[0]===10||x[0]===25,tsok:x[0]===10||x[0]===25});SPA.forEach(x=>S.tib.sp['a'+x[0]]={on:true,tsok:false})}};ens();
-const TBC={};const tibOf=k=>TBC[k]||(TBC[k]=TIB.fromDate(k));
+const TBC={};const tibSys=()=>(S.tib&&S.tib.sys)||'phug';const tibOf=k=>{const c=tibSys()+k;return TBC[c]||(TBC[c]=tibSys()==='phug'?TIB.fromDate(k):DRK.date(k))};
 function tibSpecial(k){const x=tibOf(k),p=tibOf(addDays(k,-1));if(!x||!p)return [];const same=p.month===x.month&&p.leapMonth===x.leapMonth,out=[];
  const hits=n=>(x.day===n&&!(same&&p.day===n))||(same&&x.day>n&&p.day<n)||(!same&&n===30&&p.day<30&&x.day<p.day);
  const mo=(!same&&x.day<p.day)?p:x;
  SPM.forEach(s=>{const c=S.tib.sp['m'+s[0]];if(c&&c.on&&hits(s[0]))out.push({id:'m'+s[0],e:s[1],n:T(s[2],s[3]),tsok:c.tsok})});
- SPA.forEach(s=>{const c=S.tib.sp['a'+s[0]],q=s[0].split('-').map(Number);if(c&&c.on&&mo.month===q[0]&&(mo.leapMonth||!mo.dbl)&&hits(q[1]))out.push({id:'a'+s[0],e:s[1],n:T(s[2],s[3]),tsok:c.tsok})});
+ SPA.forEach(s=>{const c=S.tib.sp['a'+s[0]],q=s[0].split('-').map(Number);const m2=(q[1]===30&&!same&&x.day<p.day)?p:x;if(c&&c.on&&m2.month===q[0]&&(m2.leapMonth||!m2.dbl)&&hits(q[1]))out.push({id:'a'+s[0],e:s[1],n:T(s[2],s[3]),tsok:c.tsok})});
  return out}
 const tsokToday=()=>tibSpecial(rt()).some(x=>x.tsok);
 const osa34=syncAnch;syncAnch=function(){osa34();if(VD)return;const sp=tibSpecial(rt()).filter(x=>x.tsok);if(!sp.length||ANCH.some(a=>a.k==='tsok'))return;const lab='🎉 '+T('Special tsok commitment','Engagement spécial : tsok');
@@ -2425,14 +2443,14 @@ const ocb34=cycBottom;cycBottom=function(){const c=ocb34(),R='<div class="row" s
 /* calendar: Tibetan date + special days */
 const ocal34=V.cal;V.cal=function(){let s=ocal34();if(!S.tib.show)return s;
  s=s.replace(/(data-act="dayOpen" data-k="(\d{4}-\d{2}-\d{2})"[^>]*>)<b>(\d+)<\/b>/g,(m0,a,k,n)=>{const x=tibOf(k),sp=tibSpecial(k);return a+'<div style="display:flex;justify-content:space-between;align-items:baseline"><b>'+n+'</b><span style="font-size:9px;opacity:.7">'+(x?x.day:'')+'</span></div>'+(sp.length?'<div style="font-size:12px;line-height:1">'+sp.map(z=>z.e).join('')+(sp.some(z=>z.tsok)?'🎉':'')+'</div>':'')});
- const up=[];for(let i=0;i<60&&up.length<6;i++){const k=addDays(rt(),i),sp=tibSpecial(k);if(sp.length)up.push('<div class="small" style="padding:3px 0">'+new Date(k+'T12:00:00').toLocaleDateString(loc(),{weekday:'short',day:'numeric',month:'short'})+' · '+sp.map(z=>z.e+' '+esc(z.n)).join(' · ')+(sp.some(z=>z.tsok)?' · 🎉 tsok':'')+'</div>')}
+ const up=[];let nm=0;for(let i=0;i<120&&up.length<10;i++){const k=addDays(rt(),i),sp=tibSpecial(k);if(!sp.length)continue;const yr=sp.some(z=>z.id[0]==='a');if(!yr&&(nm>=3||i>30))continue;if(!yr)nm++;up.push('<div class="small" style="padding:3px 0">'+new Date(k+'T12:00:00').toLocaleDateString(loc(),{weekday:'short',day:'numeric',month:'short'})+' · '+sp.map(z=>z.e+' '+esc(z.n)).join(' · ')+(sp.some(z=>z.tsok)?' · 🎉 tsok':'')+'</div>')}
  const x=tibOf(rt());const card='<div class="card"><h2 style="margin:0 0 4px">🪷 '+T('Tibetan calendar','Calendrier tibétain')+'</h2><div class="small muted">'+(x?T('Today: month ','Aujourd’hui : mois ')+x.month+(x.leapMonth?' ('+T('leap','intercalaire')+')':'')+T(', day ',', jour ')+x.day+' · '+T('year ','année ')+x.year:'')+'. '+T('Small grey numbers are Tibetan dates (Phugpa).','Les petits chiffres gris sont les dates tibétaines (Phugpa).')+'</div>'+(up.length?'<div class="lbl" style="margin:8px 0 2px">'+T('Coming up','À venir')+'</div>'+up.join(''):'')+'</div>';
  return s.replace('<div class="stack">','<div class="stack">'+card)};
 /* settings: Tibetan calendar */
 const ost34=V.settings;V.settings=function(){const t=S.tib,row=(id,e,n)=>{const c=t.sp[id]||{};return '<div class="li" style="gap:6px;flex-wrap:nowrap"><span class="grow small">'+e+' '+esc(n)+'</span><button class="chp '+(c.on?'on':'')+'" data-act="tibSp" data-v="'+id+'" data-f="on">'+(c.on?T('Marked','Marqué'):T('Mark','Marquer'))+'</button><button class="chp '+(c.tsok?'on':'')+'" data-act="tibSp" data-v="'+id+'" data-f="tsok">🎉 tsok</button></div>'};
  const card='<div class="card"><h2>🪷 '+T('Tibetan calendar','Calendrier tibétain')+'</h2><button class="tog" data-act="tibShow" aria-pressed="'+!!t.show+'"><span class="grow">'+T('Show Tibetan dates in the calendar','Afficher les dates tibétaines dans le calendrier')+'</span><span class="sw"></span></button>'+
  '<div class="trow"><label for="tst">'+T('Tsok reminder time','Heure du rappel tsok')+'</label><input type="time" id="tst" data-tib="tt" value="'+(t.tt||'19:00')+'"></div>'+
- '<div class="lbl">'+T('Every month','Chaque mois')+'</div>'+SPM.map(x=>row('m'+x[0],x[1],T(x[2],x[3])+' ('+x[0]+')')).join('')+'<div class="lbl">'+T('Every year','Chaque année')+'</div>'+SPA.map(x=>row('a'+x[0],x[1],T(x[2],x[3]))).join('')+
+ '<div class="lbl">'+T('Every month','Chaque mois')+'</div>'+SPM.map(x=>row('m'+x[0],x[1],T(x[2],x[3])+' ('+x[0]+')')).join('')+'<div class="lbl">'+T('Festivals & birthdays','Fêtes et anniversaires')+'</div>'+spaSorted().filter(x=>x[1]!=='🙏').map(x=>row('a'+x[0],x[1],T(x[2],x[3])+' ('+x[0].replace('-','/')+')')).join('')+'<div class="lbl">'+T('Parinirvana anniversaries','Anniversaires de parinirvana')+'</div>'+spaSorted().filter(x=>x[1]==='🙏').map(x=>row('a'+x[0],x[1],T(x[2],x[3]).replace(/ · parinirvana$/,'')+' ('+x[0].replace('-','/')+')')).join('')+
  '<p class="small muted">'+T('Calculated with the Phugpa system used by most Tibetan calendars. The Bhutanese (Drukpa) calendar can differ by a day now and then. Skipped dates move to the next day, doubled dates count once.','Calculé selon le système Phugpa utilisé par la plupart des calendriers tibétains. Le calendrier bhoutanais (Drukpa) peut parfois différer d’un jour. Une date sautée passe au jour suivant, une date doublée ne compte qu’une fois.')+'</p></div>';
  return ost34().replace('<div class="stack">','<div class="stack">'+card)};
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.tib==='tt'&&t.value){S.tib.tt=t.value;save();syncAnch()}});
@@ -2446,6 +2464,456 @@ Object.assign(acts,{
  tibShow:()=>{S.tib.show=!S.tib.show;save();render()},
  tibSp:el=>{const c=S.tib.sp[el.dataset.v]=S.tib.sp[el.dataset.v]||{};c[el.dataset.f]=!c[el.dataset.f];if(el.dataset.f==='tsok'&&c.tsok)c.on=true;save();syncAnch();render()}});
 const ow34=wins;wins=function(d,k){const w=ow34(d,k);if(d.party)w.push('🎉 '+T('Celebrated: ','Fêté : ')+d.party);if(d.tsok)w.push('🎉 '+T('Tsok offered','Tsok offert'));return w};
+
+/* ===== v35: weekly sleep stats, insomnia, move tasks between lists, Drukpa auspicious days ===== */
+const ens35=ens;ens=function(){ens35();if(!S.tib.sys)S.tib.sys='phug';if(S.tib.ausp===undefined)S.tib.ausp=true};ens();
+/* -- insomnia: awake periods are taken off the night -- */
+const awakeMin=k=>((S.days[k]||EMPTY).awake||[]).reduce((a,x)=>a+(x.f&&x.t?(tmin(x.t)-tmin(x.f)+1440)%1440:0),0);
+const oslp35=slp;slp=function(k){const m=oslp35(k);return m?Math.max(0,m-awakeMin(k)):0};
+const nightKey=()=>{if(VD)return VD;const n=new Date();if(n.getHours()>=18)n.setDate(n.getDate()+1);return dkey(n)};
+function insomLine(k){const a=(S.days[k]||EMPTY).awake||[],m=awakeMin(k),open=a.find(x=>!x.t);
+ return '<div class="row" style="align-items:center">'+(m||open?'<span class="small grow">😵 '+(m?T('Awake ','Éveillé ')+fmtH(m)+' ('+a.filter(x=>x.t).map(x=>x.f+'–'+x.t).join(', ')+')':'')+(open?' · '+T('awake since ','éveillé depuis ')+open.f:'')+'</span>':'<span class="grow"></span>')+'<button class="btn sm b-ghost" data-act="insOpen">😵 '+T('Insomnia','Insomnie')+'</button></div>'}
+function insomSheet(){const k=nightKey(),a=(D(k).awake=D(k).awake||[]),open=a.find(x=>!x.t),m=awakeMin(k);
+ sheet('<h2>😵 '+T('Insomnia','Insomnie')+'</h2><p class="small muted" style="margin:0 0 6px">'+T('Time awake in the night is taken off your sleep.','Le temps éveillé la nuit est retiré de ton sommeil.')+'</p>'+
+ (open?'<button class="btn b-blue big" data-act="insStop">😴 '+T('Back to sleep (awake since ','Je me rendors (éveillé depuis ')+open.f+')</button>':'<button class="btn big" data-act="insStart">😵 '+T('I’m awake now','Je suis réveillé là')+'</button>')+
+ '<div class="lbl">'+T('Or enter it afterwards','Ou note-le après coup')+'</div><div class="row" style="flex-wrap:nowrap"><label class="small grow">'+T('Awake from','Éveillé de')+'<input type="time" id="insF"></label><label class="small grow">'+T('to','à')+'<input type="time" id="insT"></label></div><button class="btn b-accent" data-act="insAdd">'+ic('plus')+T('Add','Ajouter')+'</button>'+
+ (a.filter(x=>x.t).length?'<div class="lbl">'+T('This night','Cette nuit')+(m?' · '+fmtH(m):'')+'</div>'+a.map((x,i)=>x.t?'<div class="li" style="gap:6px"><span class="grow">'+x.f+' – '+x.t+' · '+fmtH((tmin(x.t)-tmin(x.f)+1440)%1440)+'</span><button class="icbtn" style="width:34px;height:34px;box-shadow:none" data-act="insDel" data-i="'+i+'" aria-label="Delete">✕</button></div>':'').join(''):'')+
+ (slp(k)?'<div class="small" style="margin-top:6px">😴 '+T('Sleep counted: ','Sommeil compté : ')+fmtH(slp(k))+'</div>':''))}
+const osc35=sleepCard;sleepCard=function(){return osc35().replace(/<\/div>$/,insomLine(today())+'</div>')};
+const oss35=sleepSheet;sleepSheet=function(){oss35();const r=$('#sheetIn [data-act="wakeNow"]');if(r&&r.parentNode)r.parentNode.insertAdjacentHTML('afterend',insomLine(today()))};
+/* -- weekly sleep in Progress -- */
+function sleepWeeks(){const goal=(S.settings.sleepHrs||8)*60,L=bedRel(S.settings.times.lights),out=[];let ws=weekStart(rt());
+ for(let w=0;w<4;w++,ws=addDays(ws,-7)){const n=[],off=[];let worst=null;
+  for(let i=0;i<7;i++){const k=addDays(ws,i);if(k>rt())break;const m=slp(k);if(m){n.push(m);if(worst==null||m<worst.m)worst={m,k}}const b=(S.days[addDays(k,-1)]||EMPTY).bed;if(b&&m)off.push(bedRel(b)-L)}
+  out.push({ws,n,worst,off,goal})}
+ return out}
+function sleepWeekCard(){const W5=sleepWeeks(),day=k=>new Date(k+'T12:00:00').toLocaleDateString(loc(),{weekday:'short',day:'numeric'}),
+ offT=v=>{v=Math.round(v);return v===0?T('on time','à l’heure'):Math.abs(v)<60?(v>0?'+':'−')+Math.abs(v)+' min':(v>0?'+':'−')+fmtH(Math.abs(v))},
+ rows=W5.map((w,i)=>{if(!w.n.length)return '<div class="small muted" style="padding:6px 0;border-top:1px solid var(--soft)">'+(i?T('Week of ','Semaine du ')+day(w.ws):T('This week','Cette semaine'))+' · '+T('no nights logged','aucune nuit notée')+'</div>';
+  const avg=w.n.reduce((a,b)=>a+b,0)/w.n.length,debt=w.n.reduce((a,m)=>a+(w.goal-m),0),ao=w.off.length?w.off.reduce((a,b)=>a+b,0)/w.off.length:null;
+  return '<div style="padding:8px 0;border-top:1px solid var(--soft)"><div class="row" style="flex-wrap:nowrap"><b class="grow">'+(i?T('Week of ','Semaine du ')+day(w.ws):T('This week','Cette semaine'))+'</b><span class="small muted">'+w.n.length+' '+T('nights','nuits')+'</span></div>'+
+  '<div class="small">😴 '+T('Average ','Moyenne ')+'<b>'+fmtH(Math.round(avg))+'</b> · 📉 '+T('shortest ','plus courte ')+'<b>'+fmtH(w.worst.m)+'</b> ('+day(w.worst.k)+')</div>'+
+  '<div class="small">🌙 '+T('Lights off vs goal ','Extinction vs objectif ')+'<b>'+(ao==null?'–':offT(ao))+'</b></div>'+
+  '<div class="small">'+(debt>0?'💤 '+T('Sleep debt to cover ','Dette de sommeil à rattraper ')+'<b>'+fmtH(Math.round(debt))+'</b>':'✅ '+T('No sleep debt','Pas de dette de sommeil')+(debt<0?' (+'+fmtH(Math.round(-debt))+')':''))+'</div></div>'}).join(''),
+ cw=W5[0],cd=cw.n.length?cw.n.reduce((a,m)=>a+(cw.goal-m),0):0;
+ return '<div class="card"><h2 style="margin:0 0 4px">📊 '+T('Sleep each week','Sommeil par semaine')+'</h2><div class="small muted">'+T('Goal ','Objectif ')+(S.settings.sleepHrs||8)+' h · '+T('lights off ','extinction ')+S.settings.times.lights+'</div>'+rows+
+ (cd>30?'<div class="card soft flat small" style="margin-top:6px">💡 '+T('To pay back '+fmtH(Math.round(cd))+', try lights off 20–30 min earlier for a few nights. Catch up slowly; one long lie-in can upset your rhythm.','Pour rattraper '+fmtH(Math.round(cd))+', essaie d’éteindre 20–30 min plus tôt quelques soirs. Rattrape doucement ; une seule grasse matinée peut dérégler ton rythme.')+'</div>':'')+'</div>'}
+/* -- move tasks between Inbox, Task lists, Grown-up quests, Work/Study -- */
+const MVL={inbox:()=>S.inbox,quest:Q,work:W,tl:()=>TL().items};
+const mvName=d=>d==='inbox'?'📥 '+T('Inbox','Boîte'):d==='quest'?'🐲 '+T('Grown-up quests','Quêtes d’adulte'):d==='work'?(S.ws.kind==='study'?'📚 '+T('Study','Études'):'💼 '+T('Work','Travail')):'📂 '+T('Task lists','Listes de tâches');
+const mvBtn=(s,id)=>'<button class="icbtn" style="box-shadow:none;width:36px;height:36px;font-size:15px" data-act="mvOpen" data-s="'+s+'" data-id="'+id+'" aria-label="'+T('Move','Déplacer')+'">↔️</button>';
+function mvSheet(s,id){const x=MVL[s]().find(y=>y.id===id);if(!x)return;const b=(d,c,l,on)=>'<button class="'+(c===undefined?'btn':'chp')+(on?' on':'')+'" data-act="mvGo" data-s="'+s+'" data-id="'+id+'" data-d="'+d+'"'+(c!==undefined?' data-c="'+c+'"':'')+'>'+l+'</button>';
+ sheet('<h2>↔️ '+T('Move to…','Déplacer vers…')+'</h2><div class="small muted" style="margin:0 0 8px">'+esc(x.text)+'</div>'+
+ (s!=='inbox'?b('inbox',undefined,mvName('inbox')):'')+(s!=='quest'?b('quest',undefined,mvName('quest')):'')+(s!=='work'&&S.ws.kind?b('work',undefined,mvName('work')):'')+
+ '<div class="lbl">'+mvName('tl')+'</div><div class="chips" style="justify-content:flex-start">'+TL().cats.map(c=>b('tl',c.id,esc(c.name),s==='tl'&&x.cat===c.id)).join('')+'<button class="chp" data-act="mvNewCat" data-s="'+s+'" data-id="'+id+'">+ '+T('New','Nouvelle')+'</button></div>')}
+function mvDo(s,id,d,c){const A=MVL[s](),i=A.findIndex(y=>y.id===id);if(i<0)return;const x=A[i];
+ if(s==='tl'&&d==='tl'){x.cat=c}else{A.splice(i,1);const n={id:x.id,text:x.text,done:false,ts:x.ts||Date.now(),subs:(x.subs||[]).map(z=>({id:z.id||uid(),text:z.text,done:!!z.done}))};
+  if(d==='quest')n.due=x.due||'';if(d==='tl')n.cat=c||TL().cats[0].id;if(d==='inbox')S.inbox.unshift(n);else MVL[d]().push(n)}
+ save();closeSheet();render();toast(T('Moved to ','Déplacé vers ')+(d==='tl'?'📂 '+esc(tlCatName(c)):mvName(d)))}
+const oqb35=questBlock;questBlock=function(){return oqb35().replace(/(<button class="icbtn" style="box-shadow:none;width:36px;height:36px" data-act="questDel" data-id="([^"]+)")/g,(m,a,id)=>mvBtn('quest',id)+a)};
+const owb35=wsBlock;wsBlock=function(){return owb35().replace(/(<button class="icbtn" style="box-shadow:none;width:36px;height:36px" data-act="wsDel" data-id="([^"]+)")/g,(m,a,id)=>mvBtn('work',id)+a)};
+const otr35=tRow;tRow=function(x){return otr35(x).replace('data-act="tlMove" data-id="'+x.id+'">📂 '+T('Category','Catégorie'),'data-act="mvOpen" data-s="tl" data-id="'+x.id+'">↔️ '+T('Move','Déplacer')).replace('<button class="icbtn" style="width:34px;height:34px;box-shadow:none;font-size:15px" data-act="tlGoal" data-id="'+x.id+'" aria-label',mvBtn('tl',x.id).replace('width:36px;height:36px','width:34px;height:34px')+'<button class="icbtn" style="width:34px;height:34px;box-shadow:none;font-size:15px" data-act="tlGoal" data-id="'+x.id+'" aria-label')};
+function inboxBlock(){const o=S.inbox.filter(i=>!i.done);if(!o.length)return '';
+ return '<div class="card stack"><div class="row" style="flex-wrap:nowrap"><span style="font-size:24px">📥</span><h2 class="grow" style="margin:0">'+T('Inbox','Boîte')+' · '+o.length+'</h2><button class="btn sm b-ghost" data-act="go" data-v="inbox">'+T('Open','Ouvrir')+'</button></div><p class="muted small" style="margin:0">'+T('Sort your parked thoughts: tap ↔️ to move one to a list or a quest.','Trie tes pensées : touche ↔️ pour en déplacer une vers une liste ou une quête.')+'</p>'+
+ o.slice(0,6).map(i=>'<div class="li" style="gap:6px"><div class="tx grow">'+esc(i.text)+'</div>'+mvBtn('inbox',i.id)+'<button class="icbtn" style="box-shadow:none;width:36px;height:36px;font-size:15px" data-act="goalFrom" data-s="inbox" data-id="'+i.id+'" aria-label="'+T('Today’s goal','Objectif du jour')+'">⭐</button></div>').join('')+(o.length>6?'<div class="small muted">+'+(o.length-6)+'</div>':'')+'</div>'}
+const op35=V.project;V.project=function(){const s=op35(),q=questBlock();return s.replace(q,inboxBlock()+q)};
+const oib35=V.inbox;V.inbox=function(){return oib35().replace(/(<button class="btn sm" data-act="subNew" data-id="([^"]+)">)/g,(m,a,id)=>{const i=S.inbox.find(x=>x.id===id);return (i&&!i.done?'<button class="btn sm" data-act="mvOpen" data-s="inbox" data-id="'+id+'">↔️ '+T('Move','Déplacer')+'</button>':'')+a})};
+/* -- Drukpa auspicious days: weekday element × lunar mansion element (Kalachakra "ten combinations") -- */
+const WEL='FWFWAEE',MEL='AFFEAWAFWFFAAAAFEEWWEEWEFFW',ELE={E:['⛰️','Earth','Terre'],W:['💧','Water','Eau'],F:['🔥','Fire','Feu'],A:['🌬️','Wind','Vent']};
+const MAN=['Tha-kar','Dra-nye','Min-druk','Nar-ma','Go','Lag','Nab-so','Gyal','Kag','Chu','Dre','Wo','Me-zhi','Nag-pa','Sa-ri','Sa-ga','Lha-tsam','Nron','Nrub','Chu-tö','Chu-mé','Dro-zhin','Mon-dre','Mon-dru','Trum-tö','Trum-mé','Nam-dru'];
+const CMB={EE:[3,'Accomplishment','Accomplissement','Laying foundations, building, starting and growing long-term work.','Poser des fondations, construire, lancer et faire grandir un travail de long terme.'],
+ WW:[3,'Nectar','Nectar','Health, healing, long life, practice and ceremonies, agreements.','Santé, guérison, longue vie, pratique et cérémonies, accords.'],
+ EW:[3,'Youth','Jeunesse','Joyful things, travel, music, meeting people.','Les choses joyeuses, voyager, la musique, les rencontres.'],
+ FF:[2,'Increase','Croissance','Food, business, generosity, planting seeds, offerings.','Nourriture, affaires, générosité, semer, offrandes.'],
+ AA:[2,'Splendour','Splendeur','Travel, making up with someone, practice, finding lost things.','Voyager, se réconcilier, pratiquer, retrouver ce qui est perdu.'],
+ AF:[2,'Strength','Force','Prayers, pujas, making peace, gathering energy.','Prières, pujas, faire la paix, rassembler son énergie.'],
+ AE:[1,'Not meeting','Non-rencontre','Plans may not come through. Keep to routine.','Les projets risquent de ne pas aboutir. Reste dans la routine.'],
+ AW:[1,'Disharmony','Désaccord','Avoid arguments; go easy with people.','Évite les disputes ; reste doux avec les gens.'],
+ EF:[1,'Burning','Brûlure','Friction and strife. Go gently.','Frictions et conflits. Vas-y doucement.'],
+ FW:[0,'Death combination','Combinaison de mort','Avoid big starts, journeys and decisions. Rest and practise.','Évite les grands débuts, voyages et décisions. Repos et pratique.']};
+const AUC={};
+function auspOf(k){const c='aD'+tibSys()+k+T('e','f');if(AUC[c])return AUC[c];const p=k.split('-').map(Number),jd=Date.UTC(p[0],p[1]-1,p[2])/864e5+2440588,x=DRK.day(jd,'druk'),xs=DRK.day(jd,tibSys());if(!x||!xs)return null;
+ const w=WEL[new Date(k+'T12:00:00').getDay()],m=MEL[x.man],key=[w,m].sort((a,b)=>'EWFA'.indexOf(a)-'EWFA'.indexOf(b)).join(''),cb=CMB[key]||CMB[key.split('').reverse().join('')],pv=(DRK.day(jd-1,tibSys())||{}).day||0,dz=[8,10,15,25,30].some(n=>(xs.day===n&&pv!==n)||(pv<n&&n<xs.day)||(n===30&&xs.day<pv&&pv<30))||(tibSpecial(k)||[]).length>0;
+ return AUC[c]={k,w,m,man:x.man,lvl:cb[0],name:T(cb[1],cb[2]),good:T(cb[3],cb[4]),dz,tday:xs.day,top:key==='EE'||key==='WW'||(dz&&cb[0]>=2)}}
+const elx=e=>ELE[e][0]+' '+T(ELE[e][1],ELE[e][2]);
+const lvlTag=l=>['⛔ '+T('Very unfavourable','Très défavorable'),'⚠️ '+T('Unfavourable','Défavorable'),'🙂 '+T('Favourable','Favorable'),'✨ '+T('Very auspicious','Très propice')][l];
+function auspLine(a){return '<div class="small"><b>'+lvlTag(a.lvl)+'</b> · '+elx(a.w)+' + '+elx(a.m)+' = '+esc(a.name)+'</div><div class="small muted">'+T('Good for: ','Bon pour : ')+esc(a.good)+'</div>'+(a.dz?'<div class="small muted">🪷 '+T('Düzang: a holy day, good deeds multiply.','Düzang : jour saint, les actes positifs se multiplient.')+'</div>':'')}
+function studyPick(){if(S.ws.kind==='study'){const w=W().find(x=>!x.done);if(w)return '<button class="btn b-sun" style="justify-content:flex-start;text-align:left" data-act="goalFrom" data-s="work" data-id="'+w.id+'">📚 '+T('Main study: ','Études principales : ')+esc(w.text)+'</button>'}
+ for(const l of S.longs){const c=(l.chunks||[]).find(x=>!x.done);if(c)return '<button class="btn b-sun" style="justify-content:flex-start;text-align:left" data-act="chunkToday" data-id="'+l.id+'" data-c="'+c.id+'">📖 '+esc(l.name)+': '+esc(c.text)+'</button>'}
+ return '<button class="btn" data-act="tab" data-v="project">📚 '+T('Choose my main study','Choisir mes études principales')+'</button>'}
+function auspSheet(k){const a=auspOf(k||rt());if(!a)return;const isT=!k||k===rt();
+ sheet('<h2>'+(a.top?'✨ ':'')+(isT?T('Today','Aujourd’hui'):new Date(a.k+'T12:00:00').toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'}))+'</h2><div class="card soft flat stack">'+auspLine(a)+'<div class="small muted">'+T('Lunar mansion: ','Constellation lunaire : ')+MAN[a.man]+' · '+T('Tibetan day ','Jour tibétain ')+a.tday+'</div></div>'+
+ (a.top?'<p><b>'+T('A good day to go for what matters most:','Un bon jour pour avancer sur l’essentiel :')+'</b></p>'+studyPick()+'<button class="btn" data-act="'+(isT?'auspFut':'closeSheet')+'">🧭 '+T('My long-term goal (Future me)','Mon objectif à long terme (Futur moi)')+'</button>':(a.lvl<=1?'<p class="small">'+T('Keep today simple: routine tasks, rest, practice. Save big starts for a ✨ day.','Garde la journée simple : routine, repos, pratique. Garde les grands débuts pour un jour ✨.')+'</p>':''))+
+ '<p class="small muted">'+T('Weekday element + moon’s mansion element, as in Tibetan and Bhutanese almanacs. Calculated, not copied from a printed calendar; for big life events, check with an astrologer (tsipa).','Élément du jour + élément de la constellation lunaire, comme dans les almanachs tibétains et bhoutanais. Calculé, pas recopié d’un calendrier imprimé ; pour les grands événements, vérifie avec un astrologue (tsipa).')+'</p>')}
+const ods35=daySheet;daySheet=function(k){ods35(k);const a=S.tib.show&&auspOf(k),h=$('#sheetIn h2');if(a&&h)h.insertAdjacentHTML('afterend','<button class="card soft flat" style="text-align:left;width:100%" data-act="auspDay" data-k="'+k+'">'+auspLine(a)+'</button>')};
+const ocal35=V.cal;V.cal=function(){let s=ocal35().replace(/(<h2>😴 (?:Sleep · 14 nights|Sommeil · 14 nuits)<\/h2>[\s\S]*?<\/div><\/div><\/div>)/,'$1'+sleepWeekCard());if(!S.tib.show)return s;
+ s=s.replace(/(data-act="dayOpen" data-k="(\d{4}-\d{2}-\d{2})"[^>]*><div style="display:flex;justify-content:space-between;align-items:baseline"><b>\d+<\/b><span style="font-size:9px;opacity:\.7">)/g,(m0,a,k)=>{const x=auspOf(k);return a+(x&&x.top?'✨':'')});
+ const a=auspOf(rt()),up=[];for(let i=1;i<45&&up.length<6;i++){const k=addDays(rt(),i),x=auspOf(k);if(x&&x.top)up.push('<button class="plain small" style="display:block;padding:3px 0;text-align:left" data-act="auspDay" data-k="'+k+'">✨ '+new Date(k+'T12:00:00').toLocaleDateString(loc(),{weekday:'short',day:'numeric',month:'short'})+' · '+esc(x.name)+(x.dz?' · 🪷':'')+'</button>')}
+ const card='<div class="card"><h2 style="margin:0 0 4px">✨ '+T('Auspicious days','Jours propices')+' · Drukpa'+'</h2>'+(a?'<button class="plain" style="text-align:left;width:100%" data-act="auspOpen">'+auspLine(a)+'</button>':'')+(up.length?'<div class="lbl" style="margin:8px 0 2px">'+T('Next ✨ days: go for your main study and long-term goal','Prochains jours ✨ : avance tes études et ton objectif à long terme')+'</div>'+up.join(''):'')+'</div>';
+ s=s.replace('(Phugpa).','('+(tibSys()==='druk'?'Drukpa':'Phugpa')+').');
+ return s.replace(/(<div class="card"><h2 style="margin:0 0 4px">🪷 )/,card+'$1')};
+const ocb35=cycBottom;cycBottom=function(){const c=ocb35();if(VD||!S.tib.ausp)return c;const a=auspOf(rt());if(!a||!a.top)return c;const b='<button class="btn sm b-sun" data-act="auspOpen">✨ '+T('Auspicious: study + long-term goal','Jour propice : études + objectif long terme')+'</button>',R='<div class="row" style="margin-top:6px">';return c.startsWith(R)?c.replace(R,R+b):R+b+'</div>'+c};
+const ock35=V.checkin;V.checkin=function(){const s=ock35();if(!S.tib.ausp)return s;const a=auspOf(rt());if(!a||!a.top)return s;return s.replace('<div class="stack">','<div class="stack"><button class="card" style="text-align:left;width:100%;border-color:var(--sun)" data-act="auspOpen"><b>✨ '+T('Auspicious day','Jour propice')+' · '+esc(a.name)+'</b><div class="small">'+T('Make your main study or long-term goal one of today’s goals.','Fais de tes études principales ou de ton objectif à long terme un des objectifs du jour.')+'</div></button>')};
+const ost35=V.settings;V.settings=function(){return ost35().replace(/(<h2>🪷 (?:Tibetan calendar|Calendrier tibétain)<\/h2>)/,'$1<div class="lbl" style="margin-top:0">'+T('Calendar system','Système de calendrier')+'</div><div class="chips" style="justify-content:flex-start"><button class="chp '+(tibSys()==='druk'?'on':'')+'" data-act="tibSys" data-v="druk">🇧🇹 Drukpa ('+T('Bhutan, as in the Drukpa Calendar app','Bhoutan, comme l’app Drukpa Calendar')+')</button><button class="chp '+(tibSys()==='phug'?'on':'')+'" data-act="tibSys" data-v="phug">Phugpa ('+T('Tibet · matches Shechen’s dates','Tibet · comme le calendrier de Shechen')+')</button></div><button class="tog" data-act="tibAusp" aria-pressed="'+!!S.tib.ausp+'"><span class="grow">✨ '+T('Auspicious days (always calculated with Drukpa)','Jours propices (toujours calculés en Drukpa)')+'</span><span class="sw"></span></button>')
+ .replace('Calculated with the Phugpa system used by most Tibetan calendars. The Bhutanese (Drukpa) calendar can differ by a day now and then.','Drukpa follows the Bhutanese calendar (Janson’s Bhutan constants); Phugpa the main Tibetan one. They can differ by a day now and then.')
+ .replace('Calculé selon le système Phugpa utilisé par la plupart des calendriers tibétains. Le calendrier bhoutanais (Drukpa) peut parfois différer d’un jour.','Drukpa suit le calendrier bhoutanais (constantes de Janson pour le Bhoutan) ; Phugpa le principal calendrier tibétain. Ils peuvent parfois différer d’un jour.')};
+Object.assign(acts,{
+ insOpen:()=>insomSheet(),
+ insStart:()=>{const k=nightKey(),d=D(k);(d.awake=d.awake||[]).push({f:hhmm(nowMin()),t:null});save();closeSheet();render();toast('😵 '+T('Noted. Tap “Back to sleep” when you lie down again.','Noté. Touche « Je me rendors » quand tu te recouches.'))},
+ insStop:()=>{const k=nightKey(),o=(D(k).awake||[]).find(x=>!x.t);if(o){o.t=hhmm(nowMin());if(o.t===o.f)D(k).awake=D(k).awake.filter(x=>x!==o)}save();closeSheet();render();toast('😴 '+T('Sleep well.','Dors bien.'))},
+ insAdd:()=>{const f=$('#insF').value,t=$('#insT').value;if(!f||!t||f===t){toast(T('Enter both times','Indique les deux heures'));return}const d=D(nightKey());(d.awake=d.awake||[]).push({f,t});save();insomSheet();render()},
+ insDel:el=>{const d=D(nightKey());d.awake.splice(+el.dataset.i,1);save();insomSheet();render()},
+ mvOpen:el=>mvSheet(el.dataset.s,el.dataset.id),
+ mvGo:el=>mvDo(el.dataset.s,el.dataset.id,el.dataset.d,el.dataset.c),
+ mvNewCat:el=>{const s=el.dataset.s,id=el.dataset.id;ask({title:T('New list','Nouvelle liste'),onOk:v=>{v=v.trim();if(!v)return;mvDo(s,id,'tl',tlCatFor(v))}})},
+ auspOpen:()=>auspSheet(),auspDay:el=>auspSheet(el.dataset.k),
+ auspFut:()=>{closeSheet();go('future')},
+ tibSys:el=>{S.tib.sys=el.dataset.v;save();render()},
+ tibAusp:()=>{S.tib.ausp=!S.tib.ausp;save();render()}});
+
+/* ===== v36: water box ticks at half the daily target; more regular water reminders ===== */
+const wHalf=d=>Math.ceil(hydTarget(d).n/2);
+addGlass=function(n){const d=D(),was=!!d.water,g=Math.max(0,glassN(d)+n);d.glass=g;const ok=g>=wHalf(d);
+ if(ok&&!was){d.water=false;tickHabit('water');D().glass=g}else{if(!ok&&was)d.water=false;save();render();if(n>0&&!ok)toast('💧 '+g+'/'+hydTarget(d).n+' · '+T('the box ticks at ','la case se coche à ')+wHalf(d))}};
+const otk36=acts.tick;acts.tick=el=>{if(el.dataset.v==='water'){const d=Dg();if(!glassN(d))addGlass(1);glassSheet();return}otk36(el)};
+acts.drank=()=>{addGlass(1);closeSheet()};acts.hfOk=()=>{if(!glassN(Dg()))addGlass(1);closeSheet()};
+acts.glass=el=>{addGlass(Number(el.dataset.v));glassSheet()};
+acts.dayGl=el=>{const d=D2();d.glass=Math.max(0,(d.glass||0)+Number(el.dataset.v));d.water=d.glass>=wHalf(d);dsh()};
+const ogs36=glassSheet;glassSheet=function(){ogs36();const d=Dg(),h=$('#sheetIn .bar');if(h&&glassN(d))h.insertAdjacentHTML('afterend','<div class="small muted">'+(d.water?'✅ '+T('Half reached: water box ticked.','Moitié atteinte : case eau cochée.'):'☐ '+T('The water box ticks at '+wHalf(d)+' glasses (half of today’s goal).','La case eau se coche à '+wHalf(d)+' verres (la moitié de l’objectif).'))+'</div>')};
+
+/* ===== v37: done tasks leave their lists (kept 1 year in weekly postcards), masters' parinirvana days ===== */
+SPA.push(['4-7','👶','Birth of the Buddha','Naissance du Bouddha'],['1-21','🙏','Jamyang Khyentse Wangpo · parinirvana','Jamyang Khyentsé Wangpo · parinirvana'],['4-18','🙏','Patrul Rinpoche · parinirvana','Patrul Rinpoché · parinirvana'],['5-6','🙏','Jamyang Khyentse Chökyi Lodrö · parinirvana','Jamyang Khyentsé Chökyi Lodrö · parinirvana'],['7-16','🙏','Nyoshul Khen Rinpoche · parinirvana','Nyoshul Khen Rinpoché · parinirvana'],['8-19','🙏','Dilgo Khyentse Rinpoche · parinirvana','Dilgo Khyentsé Rinpoché · parinirvana'],['9-3','🙏','Jigme Lingpa · parinirvana','Jigmé Lingpa · parinirvana'],['10-5','🎂','Birthday of HH the Dalai Lama & Yangsi Dilgo Khyentse Rinpoche','Anniversaire de SS le Dalaï-Lama et de Yangsi Dilgo Khyentsé Rinpoché'],['11-18','🙏','Dudjom Rinpoche Jigdral Yeshe Dorje · parinirvana','Dudjom Rinpoché Jigdral Yéshé Dorjé · parinirvana'],['12-11','🙏','Kyabje Kangyur Rinpoche · parinirvana','Kyabjé Kangyour Rinpoché · parinirvana'],['12-18','🙏','Longchenpa · parinirvana','Longchenpa · parinirvana'],['12-25','🙏','Amala, Champa Chökyi Khandro · parinirvana','Amala, Champa Chökyi Khandro · parinirvana']);
+const DLT={quest:['🐲','Grown-up quest','Quête d’adulte'],work:['💼','Work / study','Travail / études'],tl:['📂','Task list','Liste de tâches'],inbox:['📥','Inbox','Boîte']};
+const ens37=ens;ens=function(){ens37();delete S.tib.sp['a8-10'];delete S.tib.sp['a10-18'];if(!S.meta.sysMig){S.meta.sysMig=1;S.tib.sys='phug'}SPA.forEach(x=>{if(!S.tib.sp['a'+x[0]])S.tib.sp['a'+x[0]]={on:true,tsok:false}});if(!S.doneLog)S.doneLog=[];
+ if(!S.meta.doneMig){S.meta.doneMig=1;S.quests=Q().filter(x=>!x.done);S.work=W().filter(x=>!x.done);TL().items=TL().items.filter(x=>!x.done);S.inbox=S.inbox.filter(x=>!x.done)}
+ const lim=addDays(rt(),-371);S.doneLog=S.doneLog.filter(e=>e.wk>=lim)};ens();
+function sweepDone(){let ch=false;const now=Date.now(),wk=weekStart(rt());
+ [['quest',Q()],['work',W()],['tl',TL().items],['inbox',S.inbox]].forEach(([t,A])=>{for(let i=A.length-1;i>=0;i--)if(A[i].done){const x=A.splice(i,1)[0];S.doneLog.unshift({id:uid(),t,text:x.text,ts:now,wk,item:x});ch=true}});
+ if(ch)save()}
+const ornd37=render;render=function(){if(!VD)sweepDone();return ornd37.apply(this,arguments)};
+const weekDone=ws=>S.doneLog.filter(e=>e.wk===ws);
+function doneBlock(){const L=weekDone(weekStart(rt()));if(!L.length)return '';
+ return '<div class="card stack"><details><summary class="row" style="list-style:none;flex-wrap:nowrap;cursor:pointer"><span style="font-size:24px">✅</span><h2 class="grow" style="margin:0">'+T('Done this week','Fait cette semaine')+' · '+L.length+'</h2><span class="small muted">▾</span></summary>'+
+ L.map(e=>'<div class="li" style="gap:6px"><span>'+DLT[e.t][0]+'</span><div class="tx grow" style="opacity:.75">'+esc(e.text)+'</div><button class="icbtn" style="box-shadow:none;width:34px;height:34px;font-size:14px" data-act="doneUndo" data-id="'+e.id+'" aria-label="'+T('Undo','Annuler')+'">↩️</button></div>').join('')+'</details><button class="btn sm b-ghost" data-act="pcList">'+ic('gift')+T('Weekly postcards (1 year)','Cartes de la semaine (1 an)')+'</button></div>'}
+const op37=V.project;V.project=function(){const s=op37(),q=questBlock();return s.replace(q,q+doneBlock())};
+/* postcard for any week, kept 1 year */
+let PCB=null;
+postcard=function(ws){ws=ws||weekStart(today());const ds=[0,1,2,3,4,5,6].map(i=>Dg(addDays(ws,i))),sm=f=>ds.reduce((a,d)=>a+(f(d)||0),0),wg=wgGet(ws),L=weekDone(ws);
+ const rows=[['⭐ '+T('Daily goals done','Objectifs du jour'),String(sm(d=>d.goals?d.goals.filter(g=>g.done).length:(d.goal&&d.goal.done?1:0)))],['📅 '+T('Weekly goals','Objectifs de la semaine'),wg.filter(y=>y.done).length+' / '+wg.length],['✅ '+T('Tasks done','Tâches faites'),String(L.length)],['📖 '+T('Reading days','Jours de lecture'),String(sm(d=>d.pray?1:0))],['🏃 '+T('Moved','Jours actifs'),String(sm(d=>d.move?1:0))]];
+ const lines=L.slice().reverse().slice(0,14).map(e=>DLT[e.t][0]+' '+(e.text.length>34?e.text.slice(0,33)+'…':e.text));if(L.length>14)lines.push('+'+(L.length-14));
+ const H=Math.max(1000,330+rows.length*76+(lines.length?70+lines.length*46:0)+110),c=document.createElement('canvas');c.width=800;c.height=H;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#7258FF');g.addColorStop(1,'#FF5C6E');x.fillStyle=g;x.fillRect(0,0,800,H);
+ x.fillStyle='#fff';x.textAlign='center';x.font='700 56px sans-serif';x.fillText('Tiny Wins',400,110);x.font='28px sans-serif';x.fillText(T('Week of ','Semaine du ')+new Date(ws+'T12:00:00').toLocaleDateString(loc(),{day:'numeric',month:'long',year:'numeric'}),400,160);
+ let y=250;rows.forEach(r=>{x.textAlign='left';x.font='32px sans-serif';x.fillText(r[0],60,y);x.textAlign='right';x.font='700 40px sans-serif';x.fillText(r[1],740,y);y+=76});
+ if(lines.length){y+=20;x.textAlign='left';x.font='700 32px sans-serif';x.fillText(T('What I finished','Ce que j’ai fini'),60,y);y+=50;x.font='28px sans-serif';lines.forEach(l=>{x.fillText(l,70,y);y+=46})}
+ x.textAlign='center';x.font='italic 32px sans-serif';x.fillText(T('You showed up. That counts.','Tu es venu. Ça compte.'),400,H-50);
+ const url=c.toDataURL('image/png');c.toBlob(b=>{PCB=b});
+ sheet('<h2>🎁 '+T('Weekly postcard','Carte de la semaine')+'</h2><img src="'+url+'" alt="" style="width:100%;border-radius:16px"><button class="btn b-accent big" data-act="pcShare">'+ic('up')+T('Share or save','Partager ou enregistrer')+'</button><button class="btn" data-act="pcList">'+T('All postcards','Toutes les cartes')+'</button>')};
+function pcList(){const out=[];let ws=weekStart(rt());for(let i=0;i<53;i++,ws=addDays(ws,-7)){const n=weekDone(ws).length,d=[0,1,2,3,4,5,6].some(j=>S.days[addDays(ws,j)]);if(n||d)out.push('<button class="btn" style="justify-content:space-between" data-act="pcOpen" data-k="'+ws+'"><span>'+(i?T('Week of ','Semaine du ')+new Date(ws+'T12:00:00').toLocaleDateString(loc(),{day:'numeric',month:'short',year:'numeric'}):T('This week','Cette semaine'))+'</span><span class="small muted">'+(n?'✅ '+n:'')+'</span></button>')}
+ sheet('<h2>🎁 '+T('Postcards · last 12 months','Cartes · 12 derniers mois')+'</h2>'+(out.length?out.join(''):'<p class="muted">'+T('Nothing yet.','Rien pour l’instant.')+'</p>')+'<p class="small muted">'+T('Finished tasks are kept here for one year, then deleted.','Les tâches finies restent ici un an, puis sont supprimées.')+'</p>')}
+Object.assign(acts,{
+ postcard:()=>postcard(),pcOpen:el=>postcard(el.dataset.k),pcList:()=>pcList(),
+ pcShare:()=>{if(!PCB)return;const f=new File([PCB],'tiny-wins.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else{const u=URL.createObjectURL(PCB),a=document.createElement('a');a.href=u;a.download='tiny-wins.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}},
+ doneUndo:el=>{const i=S.doneLog.findIndex(e=>e.id===el.dataset.id);if(i<0)return;const e=S.doneLog.splice(i,1)[0],it=Object.assign({},e.item,{done:false});
+  if(e.t==='quest'){Q().push(it);const d=D();if(d.quests)d.quests--}else if(e.t==='work')W().push(it);else if(e.t==='tl'){if(!TL().cats.some(c=>c.id===it.cat))it.cat=TL().cats[0].id;TL().items.push(it)}else S.inbox.unshift(it);
+  save();render();toast('↩️ '+T('Back in its list','De retour dans sa liste'))}});
+
+/* ===== v39: copyable list of special days (Shechen / Phugpa by default) ===== */
+function spText(){const sys=tibSys()==='druk'?'Drukpa (Bhutan)':'Phugpa (Tibet, as Shechen)',L=[],fmt=k=>new Date(k+'T12:00:00').toLocaleDateString(loc(),{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+ const nxt=id=>{for(let i=0;i<400;i++){const k=addDays(rt(),i);if(tibSpecial(k).some(x=>x.id==='a'+id))return k}return ''};
+ L.push(T('Tibetan special days','Jours spéciaux tibétains')+' · '+sys,'');
+ L.push(T('MONTHLY (Tibetan day of every month)','CHAQUE MOIS (jour tibétain)'));SPM.forEach(x=>L.push('• '+x[0]+' · '+T(x[2],x[3])));L.push('');
+ const fest=SPA.filter(x=>x[1]!=='🙏'),ann=SPA.filter(x=>x[1]==='🙏'),ord=a=>a.slice().sort((p,q)=>{const[a1,b1]=p[0].split('-').map(Number),[a2,b2]=q[0].split('-').map(Number);return a1-a2||b1-b2});
+ const line=x=>{const k=nxt(x[0]);return '• '+T('Month ','Mois ')+x[0].replace('-',T(', day ',', jour '))+' · '+T(x[2],x[3])+(k?' → '+fmt(k):'')};
+ L.push(T('FESTIVALS & BIRTHDAYS','FÊTES ET ANNIVERSAIRES'));ord(fest).forEach(x=>L.push(line(x)));L.push('');
+ L.push(T('PARINIRVANA ANNIVERSARIES','ANNIVERSAIRES DE PARINIRVANA'));ord(ann).forEach(x=>L.push(line(x)));L.push('');
+ L.push(T('Western dates = next occurrence. If a Tibetan day is skipped, it is kept on the next day.','Dates occidentales = prochaine occurrence. Si un jour tibétain est sauté, il est fêté le lendemain.'));
+ return L.join('\n')}
+function spSheet(){const t=spText();sheet('<h2>📋 '+T('Special days list','Liste des jours spéciaux')+'</h2><button class="btn b-accent" data-act="spCopy">📋 '+T('Copy to send to a friend','Copier pour un ami')+'</button><pre style="white-space:pre-wrap;font:inherit;font-size:13px;line-height:1.45;margin:8px 0 0">'+esc(t)+'</pre>')}
+const ocal39=V.cal;V.cal=function(){const s=ocal39();return S.tib.show?s.replace(/(<div class="card"><h2 style="margin:0 0 4px">🪷 )/,'<button class="btn" data-act="spList">📋 '+T('Full list of special days','Liste complète des jours spéciaux')+'</button>$1'):s};
+Object.assign(acts,{spList:()=>spSheet(),spCopy:()=>{const t=spText();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('📋 '+T('Copied','Copié'))).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('📋 '+T('Copied','Copié'))}catch(e){}a.remove()})}});
+
+
+/* ===== v40: all monthly days on, settings grouped & sorted, lighter "Coming up" ===== */
+function spaSorted(){return SPA.slice().sort((a,b)=>{const x=a[0].split('-').map(Number),y=b[0].split('-').map(Number);return x[0]-y[0]||x[1]-y[1]})}
+const ens40=ens;ens=function(){ens40();if(!S.tib.v40){S.tib.v40=1;SPM.forEach(x=>{const c=S.tib.sp['m'+x[0]]=S.tib.sp['m'+x[0]]||{};c.on=true})}};ens();
+
+
+/* ===== v41: calendar back in Project (calendar → auspicious day → Tibetan dates), Future me last; 3 goals editable; check-ins read the day's ticks ===== */
+const wrap41=h=>{const w=document.createElement('div');w.innerHTML=h;return w};
+const calParts41=w=>{const st=w.querySelector('.stack');if(!st)return {};const k=[...st.children],h2=(e,t)=>{const x=e.querySelector('h2');return !!x&&x.textContent.includes(t)};
+ return {grid:k.find(e=>e.querySelector('[data-act="dayOpen"]')),ausp:k.find(e=>h2(e,T('Auspicious days','Jours propices'))),sp:k.find(e=>e.dataset.act==='spList'),tib:k.find(e=>h2(e,T('Tibetan calendar','Calendrier tibétain'))),fut:k.find(e=>e.dataset.act==='go'&&e.dataset.v==='future')}};
+const ocal41=V.cal;
+V.cal=function(){const w=wrap41(ocal41()),p=calParts41(w);Object.values(p).forEach(e=>e&&e.remove());
+ const st=w.querySelector('.stack');if(st)st.insertAdjacentHTML('beforeend','<button class="btn b-ghost" data-act="tab" data-v="project">📅 '+T('Calendar is in Project','Le calendrier est dans Projet')+'</button>');return w.innerHTML};
+const opj41=V.project;
+V.project=function(){const w=wrap41(opj41()),st=w.querySelector('.stack');if(!st)return w.innerHTML;
+ const c=calParts41(wrap41(ocal41()));
+ st.querySelectorAll(':scope>[data-act="capture"],:scope>[data-act="tab"][data-v="cal"]').forEach(e=>e.remove());
+ const f=st.querySelector(':scope>[data-act="go"][data-v="future"]');
+ if(c.grid)c.grid.insertAdjacentHTML('afterbegin','<h2 style="margin:0 0 6px">📅 '+T('Calendar','Calendrier')+'</h2>');
+ [c.sp,c.tib,c.ausp,c.grid].forEach(e=>{if(e)st.prepend(e)});
+ st.insertAdjacentHTML('beforeend','<button class="btn b-ghost" data-act="tab" data-v="cal">📈 '+T('Progress & rewards','Progrès et récompenses')+'</button>');
+ if(f)st.append(f);return w.innerHTML};
+
+/* goals: the sheet lists today's (or tomorrow's) goals, each can be edited or removed; it stays open until 3 are set */
+const osg41=setGoal;setGoal=function(text,ref,parent,extra){const day=gd(),n0=(Dg(day).goals||[]).length;osg41(text,ref,parent,extra);const d=D(day);
+ if((d.goals||[]).length>n0){if(d.noGoal){d.noGoal=false;save()}if(d.goals.length<3)setTimeout(()=>{goalSheet(day)},50)}};
+const ogs41=goalSheet;goalSheet=function(day){ogs41(day);const k=gd(),L=Dg(k).goals||[],h=$('#sheetIn h2');if(!h||!L.length)return;
+ const list='<div class="stack g41" style="gap:6px;margin:4px 0 10px">'+L.map((g,i)=>'<div class="li" style="flex-wrap:nowrap;gap:6px"><span style="font-weight:800">'+(i+1)+'.</span><div class="grow" style="min-width:0'+(g.done?';text-decoration:line-through;opacity:.6':'')+'">'+esc(g.text)+'</div><button class="icbtn" style="box-shadow:none;width:38px;height:38px" data-act="g41Ed" data-i="'+i+'" aria-label="'+T('Change','Changer')+'">✏️</button><button class="icbtn" style="box-shadow:none;width:38px;height:38px" data-act="g41Rm" data-i="'+i+'" aria-label="'+T('Remove','Retirer')+'">'+ic('close')+'</button></div>').join('')+
+  (L.length<3?'<div class="small muted">'+T('Add up to '+(3-L.length)+' more below, or stop here.','Ajoute jusqu’à '+(3-L.length)+' de plus ci-dessous, ou arrête-toi là.')+'</div>':'')+'<button class="btn b-mint" data-act="closeSheet">✅ '+T('Done','Terminé')+'</button></div>';
+ h.insertAdjacentHTML('afterend',list);
+ if(L.length>=3){let n=$('#sheetIn .g41').nextElementSibling;while(n){const x=n.nextElementSibling;n.remove();n=x}}};
+Object.assign(acts,{
+ g41Rm:el=>{const k=gd(),d=D(k);(d.goals=d.goals||[]).splice(Number(el.dataset.i),1);d.goal=d.goals[0]||null;save();render();goalSheet(k)},
+ g41Ed:el=>{const k=gd(),i=Number(el.dataset.i),g=(Dg(k).goals||[])[i];if(!g)return;ask({title:T('Change this goal','Changer cet objectif'),value:g.text,onOk:v=>{v=String(v||'').trim();if(v){const d=D(k);d.goals[i].text=v;d.goal=d.goals[0];save()}render();goalSheet(k)}})}});
+
+/* morning + evening check-ins: no repeated questions, show what the day already knows (tap to fix) */
+const dayTicks41=(keys)=>{const d=Dg(),chip=(k,e,t,on)=>'<button class="chp '+(on?'on':'')+'" data-act="tick" data-v="'+k+'">'+e+' '+t+'</button>',m={
+ food:()=>{const n=mealCount(d);return chip('food','🍽',T('Meals','Repas')+' '+n+'/3',n>=3)},
+ water:()=>{const g=glassN(d),n=hydTarget(d).n;return chip('water','💧',T('Water','Eau')+' '+g+'/'+n,g>=wHalf(d))},
+ move:()=>chip('move','🏃',T('Move','Bouger')+(d.move?' ✓':''),!!d.move),
+ vit:()=>chip('vit','💊',T('Vitamins','Vitamines')+(d.vit?' ✓':''),!!d.vit),
+ prot:()=>chip('prot','🥚',T('Protein','Protéines')+(d.prot?' ✓':''),!!d.prot)};
+ return '<div class="chips" style="display:flex;flex-wrap:wrap;gap:6px">'+keys.map(k=>m[k]()).join('')+'</div>'};
+const TK41=/<button class="btn big[^"]*" data-act="tick" data-v="(food|water|move|vit|prot)">[\s\S]*?<\/button>/g;
+const oev41=V.evening;V.evening=function(){let s=oev41(),first=true;
+ s=s.replace(TK41,()=>{if(!first)return '';first=false;return '<div class="card stack"><h2 style="margin:0">📋 '+T('Your day so far','Ta journée')+'</h2>'+dayTicks41(['food','water','move','vit'])+'<div class="small muted">'+T('From what you ticked today. Tap one to fix it.','D’après ce que tu as coché aujourd’hui. Touche pour corriger.')+'</div></div>'});return s};
+const ock41=V.checkin;V.checkin=function(){let s=ock41(),first=true;
+ s=s.replace(TK41,()=>{if(!first)return '';first=false;return '<div class="card stack"><div class="lbl" style="margin:0">'+T('Quick ticks','Coches rapides')+'</div>'+dayTicks41(['vit','prot','water'])+'</div>'});
+ s=s.replace(/<p class="muted small" style="margin:-6px 4px 0">[^<]*<\/p>/,'');
+ const w=wrap41(s),st=w.querySelector('.stack');if(st){const k=[...st.children];
+  const g1=k.find(e=>e.querySelector('.lbl')&&e.querySelector('[data-act="goalSheet"]')&&/⭐/.test(e.querySelector('.lbl').textContent)),g2=k.find(e=>e!==g1&&e.querySelector('h2')&&e.querySelector('[data-act="goalSheet"]'));
+  if(g2)g2.remove();if(g1&&(Dg().goals||[]).length)g1.outerHTML=goalsCard()}
+ return w.innerHTML};
+
+
+/* ===== v42: auspicious card shows today first; Tibetan calendar moved to More; goals grouped; Recite = Recitations · Sessions · Night ===== */
+/* -- Project: auspicious card without title, goals area together -- */
+const opj42=V.project;
+V.project=function(){const w=wrap41(opj42()),st=w.querySelector('.stack');if(!st)return w.innerHTML;const K=()=>[...st.children];
+ K().filter(e=>e.dataset.act==='spList'||(e.querySelector('h2')&&e.querySelector('h2').textContent.includes(T('Tibetan calendar','Calendrier tibétain')))).forEach(e=>e.remove());
+ const au=K().find(e=>e.querySelector('h2')&&e.querySelector('h2').textContent.includes(T('Auspicious days','Jours propices')));
+ if(au){au.querySelector('h2').remove();au.querySelectorAll('.lbl').forEach(l=>{if(l.textContent.includes('✨'))l.textContent=T('Next auspicious days:','Prochains jours propices :')})}
+ const g=K().find(e=>{const l=e.querySelector('.lbl');return l&&/^⭐/.test(l.textContent.trim())});
+ const tp=K().find(e=>e.textContent.includes('📋 '+T('Today’s project','Projet du jour')));
+ const wk=K().find(e=>e.querySelector('h2')&&e.querySelector('h2').textContent.includes(T('📅 This week’s 3 goals','📅 Les 3 objectifs de la semaine')));
+ const wl=wk&&wk.previousElementSibling&&wk.previousElementSibling.classList.contains('lbl')?wk.previousElementSibling:null,sun=K().find(e=>e.dataset.act==='sunOpen');
+ if(g){let at=g;[tp,wl,wk,sun].forEach(e=>{if(e){at.after(e);at=e}})}
+ return w.innerHTML};
+
+/* -- More: Tibetan calendar page -- */
+BACK.tibcal='more';
+V.tibcal=function(){const c=calParts41(wrap41(ocal41()));return head('🪷 '+T('Tibetan calendar','Calendrier tibétain'),true)+'<div class="stack">'+(c.tib?(c.tib.querySelector('h2')&&c.tib.querySelector('h2').remove(),c.tib.outerHTML):'<div class="card small muted">'+T('Tibetan dates are hidden. Turn them on in Settings.','Les dates tibétaines sont masquées. Active-les dans les réglages.')+'</div>')+(c.sp?c.sp.outerHTML:'')+'<button class="btn b-ghost" data-act="go" data-v="settings">⚙️ '+T('Choose which days are marked','Choisir les jours marqués')+'</button></div>'};
+const omo42=V.more;V.more=function(){const nx=tibSpecial(rt());return omo42().replace('<div class="menu">','<div class="menu"><button class="mi" data-act="go" data-v="tibcal">🪷 '+T('Tibetan calendar','Calendrier tibétain')+'<small>'+(nx.length?nx.map(x=>x.e+' '+esc(x.n)).join(' · '):T('Special days and the full list','Jours spéciaux et liste complète'))+'</small></button>')};
+
+/* -- Sessions: morning/evening prayer checklists, formal sessions 1-4, shamatha with gong -- */
+CLIPS.gong=[[98,147,196,233,311],{gap:.004,dur:2.2,decay:1.1,tail:3,vol:.32}];
+const gong=()=>{try{audioInit();const a=AU.pool[AU.i++%AU.pool.length];a.pause();a.src=clip('gong');const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}};
+const ens42=ens;ens=function(){ens42();if(!S.prac)S.prac={mp:['Refuge and bodhicitta','Seven-line prayer','Dedication'].map(t=>({id:uid(),t})),ep:['Vajrasattva','Aspiration prayers','Dedication'].map(t=>({id:uid(),t})),prog:'',sham:10}};ens();
+const PL42={mp:['🌅',['Morning prayers','Prières du matin'],'mpL','mpray'],ep:['🌙',['Evening prayers','Prières du soir'],'epL','pray']};
+function prList42(k){const P=PL42[k],L=S.prac[k],d=Dg(),got=d[P[2]]||{},n=L.filter(x=>got[x.id]).length,all=L.length&&n===L.length;
+ return '<div class="card stack"><div class="row" style="flex-wrap:nowrap"><h2 class="grow" style="margin:0">'+P[0]+' '+T(P[1][0],P[1][1])+' <span class="small muted">'+n+'/'+L.length+(all||d[P[3]]?' ✅':'')+'</span></h2><button class="icbtn" style="box-shadow:none;width:36px;height:36px" data-act="pl42Ed" data-v="'+k+'" aria-label="'+T('Edit list','Modifier la liste')+'">✏️</button></div>'+
+  (L.length?L.map(x=>'<button class="li" style="width:100%;text-align:left;gap:10px;background:none;border:0;box-shadow:none;padding:6px 2px;font:inherit;color:inherit" data-act="pl42Tick" data-v="'+k+'" data-id="'+x.id+'"><span class="tickbtn '+(got[x.id]?'on':'')+'" style="width:34px;height:34px;box-shadow:none">'+ic('check')+'</span><span class="grow'+(got[x.id]?' muted':'')+'">'+esc(x.t)+'</span></button>').join(''):'<div class="small muted">'+T('No prayers yet. Tap ✏️ to add yours.','Aucune prière. Touche ✏️ pour ajouter les tiennes.')+'</div>')+'</div>'}
+function formal42(){const d=Dg(),f=d.fs||[],n=f.filter(Boolean).length;
+ return '<div class="card stack"><div class="row" style="flex-wrap:nowrap"><h2 class="grow" style="margin:0">🪷 '+T('Formal sessions','Sessions formelles')+' <span class="small muted">'+n+'/4</span></h2><button class="icbtn" style="box-shadow:none;width:36px;height:36px" data-act="fs42Prog" aria-label="'+T('Change program','Changer le programme')+'">✏️</button></div>'+
+  '<div class="small">'+(S.prac.prog?'📜 '+esc(S.prac.prog):'<span class="muted">'+T('No program yet. Tap ✏️ to set one for all four sessions.','Pas encore de programme. Touche ✏️ pour en choisir un pour les quatre sessions.')+'</span>')+'</div>'+
+  '<div class="row" style="flex-wrap:nowrap;gap:6px">'+[0,1,2,3].map(i=>'<button class="btn grow '+(f[i]?'b-mint':'')+'" style="min-height:52px" data-act="fs42" data-i="'+i+'">'+(f[i]?'✅ ':'')+(i+1)+'</button>').join('')+'</div></div>'}
+function sham42(){const t=timerFor('sham','sham'),m=S.prac.sham||10,run=t&&t.end,d=Dg();
+ return '<div class="card stack" style="text-align:center"><h2 style="margin:0;text-align:left">🧘 '+T('Shamatha','Shamatha')+(d.sham?' <span class="small muted">· '+d.sham+' min '+T('today','aujourd’hui')+'</span>':'')+'</h2>'+timerBlock('sham','sham',m*60000)+
+  (!t?'<div class="chips" style="justify-content:center">'+[1,3,5,10,15,30].map(x=>'<button class="chp '+(m===x?'on':'')+'" data-act="sh42Min" data-v="'+x+'">'+x+' min</button>').join('')+'</div><button class="btn b-accent big" data-act="sh42Go">🔔 '+T('Start with the gong','Commencer au gong')+'</button>'
+  :'<div class="row" style="justify-content:center"><button class="btn" data-act="sh42Pause">'+ic(run?'pause':'play')+(run?T('Pause','Pause'):T('Resume','Reprendre'))+'</button><button class="btn b-mint" data-act="sh42Stop">'+ic('check')+T('End now','Terminer')+'</button></div>')+'</div>'}
+const wkStats42=()=>{const ws=weekStart(rt()),r={mp:0,ep:0,fs:0,sh:0};for(let i=0;i<7;i++){const d=S.days[addDays(ws,i)];if(!d)continue;if(d.mpray)r.mp++;if(d.pray)r.ep++;r.fs+=(d.fs||[]).filter(Boolean).length;r.sh+=d.sham||0}return r};
+const wkLine42=()=>{const r=wkStats42();return '🌅 '+r.mp+'/7 · 🌙 '+r.ep+'/7 · 🪷 '+r.fs+' '+T('sessions','sessions')+' · 🧘 '+r.sh+' min'};
+const orc42=V.recite;V.recite=function(){const w=wrap41(orc42()),st=w.querySelector('.stack');if(!st)return w.innerHTML;
+ st.insertAdjacentHTML('afterbegin','<div class="lbl" style="margin:0">🪷 '+T('Recitations','Récitations')+'</div>');
+ const night=[...st.children].find(e=>e.querySelector&&e.querySelector('[data-v="lights"]')&&e.querySelector('[data-v="pray"]'));
+ const ses='<div class="lbl">🧘 '+T('Sessions','Sessions')+'</div><div class="small muted" style="margin:-4px 4px 0">'+T('This week: ','Cette semaine : ')+wkLine42()+'</div>'+prList42('mp')+formal42()+sham42()+prList42('ep');
+ if(night){night.insertAdjacentHTML('beforebegin',ses+'<div class="lbl">🌙 '+T('Night','Nuit')+'</div>')}else st.insertAdjacentHTML('beforeend',ses);
+ return w.innerHTML};
+const ote42=timerEnd;timerEnd=function(){const t=S.meta.timer;if(t&&t.kind==='sham'){S.meta.timer=null;const d=D();d.sham=(d.sham||0)+Math.round(t.total/60000);save();gong();toast('🧘 '+T('Session complete. ','Session terminée. ')+Math.round(t.total/60000)+' min');render();return}ote42()};
+Object.assign(acts,{
+ pl42Tick:el=>{const k=el.dataset.v,P=PL42[k],d=D(),g=d[P[2]]=d[P[2]]||{};g[el.dataset.id]=!g[el.dataset.id];save();const L=S.prac[k];if(L.length&&L.every(x=>g[x.id])&&!d[P[3]])tickHabit(P[3]);else render()},
+ pl42Ed:el=>{const k=el.dataset.v,P=PL42[k];ask({title:P[0]+' '+T(P[1][0],P[1][1]),sub:T('One prayer per line.','Une prière par ligne.'),multi:true,mic:false,value:S.prac[k].map(x=>x.t).join('\n'),onOk:v=>{const old=S.prac[k];S.prac[k]=String(v||'').split('\n').map(s=>s.trim()).filter(Boolean).map(t=>{const o=old.find(x=>x.t===t);return o||{id:uid(),t}});save();closeSheet();render()}})},
+ fs42:el=>{const d=D(),i=+el.dataset.i;d.fs=d.fs||[false,false,false,false];d.fs[i]=!d.fs[i];save();if(d.fs[i])toast('🪷 '+T('Session '+(i+1)+' done','Session '+(i+1)+' faite'));render()},
+ fs42Prog:()=>ask({title:'🪷 '+T('Program for the four sessions','Programme des quatre sessions'),sub:T('e.g. Ngöndro, refuge 108 + Vajrasattva','ex. Ngöndro, refuge 108 + Vajrasattva'),multi:true,value:S.prac.prog||'',onOk:v=>{S.prac.prog=String(v||'').trim();save();closeSheet();render()}}),
+ sh42Min:el=>{S.prac.sham=+el.dataset.v;save();render()},
+ sh42Go:()=>{gong();timerStart('sham','sham',(S.prac.sham||10)*60000);render()},
+ sh42Pause:()=>{timerToggle();render()},
+ sh42Stop:()=>{const t=S.meta.timer;if(!t||t.kind!=='sham')return;const left=t.end?Math.max(0,t.end-Date.now()):t.left,m=Math.round((t.total-left)/60000);timerCancel();if(m>0){const d=D();d.sham=(d.sham||0)+m;save()}gong();toast('🧘 '+m+' min');render()}});
+/* Today timeline: morning prayers open the checklist */
+const oan42=openAnchor;openAnchor=function(k){const it=S.day.find(x=>x.id===k);if(it&&it.type==='mpray'){go('recite');return}return oan42(k)};
+/* Progress: practice this week */
+const ocal42=V.cal;V.cal=function(){const s=ocal42(),ws=weekStart(rt()),DN=T('M,T,W,T,F,S,S','L,M,M,J,V,S,D').split(',');
+ const rows=[0,1,2,3,4,5,6].map(i=>{const k=addDays(ws,i),d=S.days[k]||{},f=(d.fs||[]).filter(Boolean).length;return '<div style="text-align:center;font-size:13px;line-height:1.5'+(k===rt()?';font-weight:800':'')+'">'+DN[i]+'<br>'+(d.mpray?'🌅':'·')+'<br>'+(d.pray?'🌙':'·')+'<br>'+(f?f:'·')+'<br>'+(d.sham?d.sham:'·')+'</div>'}).join('');
+ const card='<div class="card stack"><h2 style="margin:0">🧘 '+T('Practice this week','Pratique cette semaine')+'</h2><div style="display:grid;grid-template-columns:auto repeat(7,1fr);gap:4px;align-items:end"><div class="small muted" style="line-height:1.5;font-size:12px"><br>🌅<br>🌙<br>🪷<br>🧘</div>'+rows+'</div><div class="small muted">'+wkLine42()+'</div></div>';
+ return s.replace('<div class="stack">','<div class="stack">'+card)};
+
+
+/* ===== v43: lighter screens (data kept): one mood card, no promise card, next 3 steps on Today, clear goal names, charts after 7 days, 2 quick evening questions ===== */
+const ock43=V.checkin;V.checkin=function(){const w=wrap41(ock43()),st=w.querySelector('.stack');if(!st)return w.innerHTML;const K=[...st.children];
+ const mood=K.find(e=>e.querySelector('[data-act="setMood"]')),morn=K.find(e=>e!==mood&&e.querySelector('[data-act="rate"]'));
+ if(mood&&morn){const f=mood.querySelector('.faces');morn.querySelector('h2').insertAdjacentHTML('afterend','<div class="lbl" style="margin:6px 0 2px">'+T('Mood','Humeur')+'</div>');morn.querySelector('.lbl').after(f);mood.remove()}
+ const pr=K.find(e=>e.querySelector('#prom'));if(pr)pr.remove();
+ return w.innerHTML};
+const ohm43=V.home;V.home=function(){const w=wrap41(ohm43()),sp=w.querySelector('.strip');if(!sp)return w.innerHTML;
+ const C=[...sp.querySelectorAll('button.chip[data-act="anchor"]')];if(C.length>4&&!ui.allAn){let i=C.findIndex(c=>c.classList.contains('cur'));if(i<0)i=C.findIndex(c=>!c.classList.contains('done'));if(i<0)i=C.length-3;
+  const keep=[];for(let j=i;j<C.length&&keep.length<3;j++)if(!C[j].classList.contains('done')||j===i)keep.push(C[j]);
+  C.forEach(c=>{if(!keep.includes(c))c.remove()});sp.insertAdjacentHTML('beforeend','<button class="chip" data-act="an43">+'+(C.length-keep.length)+' '+T('more','de plus')+'</button>')}
+ else if(C.length>4)sp.insertAdjacentHTML('beforeend','<button class="chip" data-act="an43">'+T('Show less','Moins')+'</button>');
+ return w.innerHTML};
+acts.an43=()=>{ui.allAn=!ui.allAn;render()};
+const opj43=V.project;V.project=function(){const w=wrap41(opj43()),f=w.querySelector('.stack>[data-act="go"][data-v="future"]');
+ if(f){const n=[...f.querySelectorAll('*')].find(e=>!e.children.length&&/Future me|Futur moi/.test(e.textContent));if(n)n.textContent=n.textContent.replace(/(Future me|Futur moi)/,'$1 · '+T('6 months','6 mois'))}return w.innerHTML};
+const ocal43=V.cal;V.cal=function(){const w=wrap41(ocal43()),st=w.querySelector('.stack');if(!st)return w.innerHTML;
+ const n=Object.keys(S.days).filter(k=>{const d=S.days[k];return d&&(d.checked||d.mood!=null||d.bed||d.sq)}).length;if(n>=7)return w.innerHTML;
+ const rw=st.querySelector(':scope>[data-act="go"][data-v="rewards"]');if(!rw)return w.innerHTML;let e=rw.nextElementSibling;const gone=[];
+ while(e){const x=e.nextElementSibling;if(e.classList.contains('card')&&!e.querySelector('[data-act="dayOpen"]')&&!e.querySelector('[data-act="postcard"]'))gone.push(e);e=x}
+ if(gone.length){gone.forEach(g=>g.remove());rw.insertAdjacentHTML('afterend','<div class="card soft flat small">📊 '+T('Habit, sleep and symptom charts appear after 7 days of check-ins','Les graphiques d’habitudes, de sommeil et de symptômes apparaissent après 7 jours de bilans')+' ('+n+'/7).</div>')}
+ return w.innerHTML};
+const oev43=V.evening;V.evening=function(){const w=wrap41(oev43()),st=w.querySelector('.stack');if(!st)return w.innerHTML;const K=[...st.children];
+ const a=K.find(e=>e.querySelector('[data-f="kind"]')),b=K.find(e=>e.querySelector('[data-f="closer"]'));
+ if(a&&b){const fa=a.querySelector('.faces'),fb=b.querySelector('.faces'),rd=b.querySelector('[data-v="future"]');
+  a.innerHTML='<h2 style="margin:0">'+T('Two quick questions','Deux questions rapides')+'</h2><div class="lbl" style="margin:4px 0 2px">💛 '+T('Was your heart kind today?','Ton cœur a-t-il été bienveillant ?')+'</div>';a.append(fa);
+  a.insertAdjacentHTML('beforeend','<div class="lbl" style="margin:8px 0 2px">🧭 '+T('Closer to your future me?','Plus proche de ton futur moi ?')+'</div>');a.append(fb);if(rd)a.append(rd);b.remove()}
+ return w.innerHTML};
+
+
+/* ===== v44: stars for each prayer, Back to sleep / nap on Today, Recharge in the side buttons ===== */
+function stars44(el){if(reduceMotion||!el)return;const r=el.getBoundingClientRect(),x=r.left+28,y=r.top+r.height/2;
+ for(let i=0;i<30;i++){const an=Math.random()*Math.PI*2,sp=2+Math.random()*6;parts.push({x:x,y:y,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp-2,g:.08,r:5+Math.random()*6,c:pick(COL),a:Math.random()*6,va:(Math.random()-.5)*.3,life:55+Math.random()*40,t:0,shape:'star'})}
+ if(!raf)raf=requestAnimationFrame(loop)}
+const opt44=acts.pl42Tick;acts.pl42Tick=el=>{const k=el.dataset.v,P=PL42[k],was=!!((Dg()[P[2]]||{})[el.dataset.id]);if(!was){stars44(el);play('pling')}opt44(el)};
+/* sleep / nap */
+const insOpen44=()=>{const k=nightKey();return ((S.days[k]||EMPTY).awake||[]).find(x=>!x.t)};
+const napLog44=(f,mins)=>{const d=D();(d.naps=d.naps||[]).push({f:f,m:Math.max(1,Math.round(mins))});save()};
+function slpSheet44(){const t=timerFor('nap','nap'),d=Dg(),r=d.rest44;
+ if(t){sheet('<h2>💤 '+T('Nap','Sieste')+'</h2><div style="text-align:center">'+timerBlock('nap','nap',t.total)+'</div><button class="btn b-mint big" data-act="nap44Up">☀️ '+T('I’m up','Je suis levé')+'</button>');paintTimer();return}
+ if(r){sheet('<h2>😴 '+T('Resting since ','Repos depuis ')+r.f+'</h2><button class="btn b-mint big" data-act="rest44Up">☀️ '+T('I’m up','Je suis levé')+'</button>');return}
+ sheet('<h2>😴 '+T('Back to sleep','Je me rendors')+'</h2>'+(insOpen44()?'<p class="small muted" style="margin:0 0 6px">'+T('Your awake time ends now.','Ton temps éveillé s’arrête maintenant.')+'</p>':'')+
+  '<button class="btn big" data-act="slp44M">🌅 '+T('Until morning','Jusqu’au matin')+'</button>'+
+  '<button class="btn big" data-act="slp44L">⏳ '+T('As long as needed','Aussi longtemps qu’il faut')+'</button>'+
+  '<div class="lbl">💤 '+T('Just a nap','Juste une sieste')+'</div><div class="row"><button class="btn grow b-blue" data-act="nap44" data-v="10">10 min</button><button class="btn grow b-blue" data-act="nap44" data-v="20">20 min</button></div>')}
+const endIns44=()=>{const o=insOpen44();if(o){o.t=hhmm(nowMin());const k=nightKey();if(o.t===o.f)D(k).awake=D(k).awake.filter(x=>x!==o);save()}};
+const ote44=timerEnd;timerEnd=function(){const t=S.meta.timer;if(t&&t.kind==='nap'){S.meta.timer=null;napLog44(hhmm(nowMin()-Math.round(t.total/60000)),t.total/60000);gong();toast('☀️ '+T('Nap over. Stretch and drink some water.','Fin de la sieste. Étire-toi et bois un peu d’eau.'));closeSheet();render();return}ote44()};
+Object.assign(acts,{
+ slp44:()=>slpSheet44(),
+ slp44M:()=>{const h=new Date().getHours();if(insOpen44()){acts.insStop();return}closeSheet();if(h>=18||h<6)acts.lightsDone();else toast('😴 '+T('Sleep well.','Dors bien.'))},
+ slp44L:()=>{endIns44();const d=D();d.rest44={f:hhmm(nowMin()),ts:Date.now()};save();closeSheet();render();toast('😴 '+T('Rest well. Tap “I’m up” when you wake.','Repose-toi. Touche « Je suis levé » au réveil.'))},
+ rest44Up:()=>{const d=D(),r=d.rest44;if(r){napLog44(r.f,(Date.now()-r.ts)/60000);delete d.rest44;save()}closeSheet();render();toast('☀️ '+T('Welcome back.','Bon retour.'))},
+ nap44:el=>{endIns44();timerStart('nap','nap',(+el.dataset.v)*60000);slpSheet44();render()},
+ nap44Up:()=>{const t=S.meta.timer;if(t&&t.kind==='nap'){const left=t.end?Math.max(0,t.end-Date.now()):t.left;timerCancel();napLog44(hhmm(nowMin()-Math.round((t.total-left)/60000)),(t.total-left)/60000)}closeSheet();render();toast('☀️ '+T('Welcome back.','Bon retour.'))}});
+const ohm44=V.home;V.home=function(){const w=wrap41(ohm44()),rc=w.querySelector('[data-act="recharge"]');
+ if(rc){const t=timerFor('nap','nap'),r=Dg().rest44;rc.outerHTML='<button class="btn grow b-blue" data-act="slp44">'+(t?'💤 '+T('Nap until ','Sieste jusqu’à ')+hhmm(Math.round(((t.end||Date.now()+t.left)-new Date().setHours(0,0,0,0))/60000)):r?'☀️ '+T('I’m up','Je suis levé'):'😴 '+T('Back to sleep','Je me rendors'))+'</button>'}
+ return w.innerHTML};
+{const orx44=render;render=function(){orx44();const f=$('#fabs');if(f&&f.children.length)f.insertAdjacentHTML('afterbegin','<button class="fab c" data-act="recharge" aria-label="'+T('Recharge','Recharger')+'">🔋</button>')}}
+
+
+/* ===== v45: + adds a task; week goals set once and shown every day; meds at a time or a moment of the day ===== */
+{const ocp45=acts.capture;acts.capture=el=>{ocp45(el);const t=$('#sheetIn [data-act="capT"]');if(t)t.insertAdjacentHTML('afterend','<button class="btn big" data-act="cap45Task">📂 '+T('Task (task list)','Tâche (liste de tâches)')+'</button>')}}
+acts.cap45Task=()=>{ui.tlc=null;acts.tlAdd()};
+/* week goals: a daily reminder, chosen once a week */
+const wkGoals45=()=>wgGet(weekStart(rt()))||[];
+const ohm45=V.home;V.home=function(){const w=wrap41(ohm45()),b=w.querySelector('[data-act="tab"][data-v="week"]');
+ if(b){const L=wkGoals45();if(L.length){b.innerHTML='<span style="text-align:left;line-height:1.4">📅 '+T('This week: ','Cette semaine : ')+L.map(g=>(g.done?'✅ ':'')+esc(g.text)).join(' · ')+'</span>';b.style.color='var(--ink)'}
+  else b.innerHTML='📅 '+T('Set this week’s 3 goals (once a week)','Choisis les 3 objectifs de la semaine (une fois par semaine)')}
+ return w.innerHTML};
+{const ogs45=goalSheet;goalSheet=function(day){ogs45(day);$$('#sheetIn details').forEach(d=>{const s=d.querySelector('summary');if(s&&s.textContent.includes('📅'))d.open=true})}}
+/* meds: moment of the day */
+const MOM45=[['wake','🌅',['Waking','Au réveil']],['prot','🥣',['Breakfast','Petit-déjeuner']],['lunch','🍲',['Lunch','Déjeuner']],['dinner','🍽',['Dinner','Dîner']],['sleep','🌙',['Before sleep','Avant de dormir']]];
+const momMin45=id=>{const it=(S.day||[]).find(x=>x.id===id||x.type===id);if(it)return effT(it)-(id==='sleep'?30:0);return id==='wake'?tmin(S.settings.times.checkin):id==='sleep'?tmin(S.settings.times.lights)-30:null};
+const momLbl45=id=>{const m=MOM45.find(x=>x[0]===id);return m?m[1]+' '+T(m[2][0],m[2][1]):''};
+const momChips45=(cur,act,id)=>'<div class="chips" style="display:flex;flex-wrap:wrap;gap:6px">'+MOM45.map(m=>'<button class="chp '+(cur===m[0]?'on':'')+'" data-act="'+act+'" data-v="'+m[0]+'"'+(id?' data-id="'+id+'"':'')+'>'+m[1]+' '+T(m[2][0],m[2][1])+'</button>').join('')+'</div>';
+acts.medAdd=()=>{ui.mom45=null;medAddSheet45()};
+function medAddSheet45(){sheet('<h2>💊 '+T('Add to my list','Ajouter à ma liste')+'</h2><input type="text" id="mdn" placeholder="'+T('Name','Nom')+'" value="'+esc(ui.mdn45||'')+'"><div class="lbl">'+T('When?','Quand ?')+'</div>'+momChips45(ui.mom45,'md45Pick')+'<div class="small muted" style="margin:6px 0 2px">'+T('or at a set time','ou à une heure précise')+'</div><input type="time" id="mdt" value="08:00" '+(ui.mom45?'style="opacity:.4"':'')+'><button class="btn b-accent big" data-act="medAddGo">'+T('Add','Ajouter')+'</button>')}
+const omag45=acts.medAddGo;acts.medAddGo=()=>{const n0=S.meds.length,mo=ui.mom45;omag45();if(S.meds.length>n0){const m=S.meds[S.meds.length-1];if(mo){m.mom=mo;const t=momMin45(mo);if(t!=null)m.time=hhmm(t)}ui.mdn45='';ui.mom45=null;save();syncAnch();render()}};
+Object.assign(acts,{
+ md45Pick:el=>{ui.mdn45=($('#mdn')||{}).value||'';ui.mom45=ui.mom45===el.dataset.v?null:el.dataset.v;medAddSheet45()},
+ md45Edit:el=>{const m=S.meds.find(x=>x.id===el.dataset.id);if(!m)return;sheet('<h2>💊 '+esc(m.name)+'</h2><div class="lbl">'+T('When?','Quand ?')+'</div>'+momChips45(m.mom,'md45Set',m.id)+'<div class="small muted" style="margin:6px 0 2px">'+T('or at a set time','ou à une heure précise')+'</div><div class="row" style="flex-wrap:nowrap"><input type="time" id="md45t" class="grow" value="'+m.time+'"><button class="btn" data-act="md45Time" data-id="'+m.id+'">'+T('Use this time','Utiliser cette heure')+'</button></div>')},
+ md45Set:el=>{const m=S.meds.find(x=>x.id===el.dataset.id);if(!m)return;m.mom=el.dataset.v;const t=momMin45(m.mom);if(t!=null)m.time=hhmm(t);save();closeSheet();syncAnch();render()},
+ md45Time:el=>{const m=S.meds.find(x=>x.id===el.dataset.id);if(!m)return;delete m.mom;m.time=($('#md45t')||{}).value||m.time;save();closeSheet();syncAnch();render()}});
+{const osa45=syncAnch;syncAnch=function(){osa45();(S.meds||[]).forEach(m=>{if(!m.mom)return;const a=ANCH.find(x=>x.k==='md_'+m.id);if(a){a.t=()=>{const t=momMin45(m.mom);return t!=null?t:tmin(m.time)};const l=momLbl45(m.mom);a.sub=[l,l]}});ANCH.sort((a,b)=>a.t()-b.t())};syncAnch()}
+{const orx45=render;render=function(){orx45();$$('input[data-mt]').forEach(i=>{const m=(S.meds||[]).find(x=>x.id===i.dataset.mt);if(!m)return;i.outerHTML='<button class="chp" style="flex:none" data-act="md45Edit" data-id="'+m.id+'">'+(m.mom?momLbl45(m.mom):'🕒 '+m.time)+'</button>'})}}
+
+
+/* ===== v47: long projects — ask before delete; pages, days (4 sessions = 1 day) or %; subtasks + checklist ===== */
+Object.assign(acts,{
+ lgDel:el=>{const l=S.longs.find(x=>x.id===el.dataset.id);if(!l)return;sheet('<h2>🗑️ '+T('Delete this project?','Supprimer ce projet ?')+'</h2><p><b>'+esc(l.name)+'</b></p><p class="small muted">'+T('Its progress, subtasks and checklist will be lost.','Sa progression, ses sous-tâches et sa checklist seront perdues.')+'</p><button class="btn big" style="background:#E5484D;color:#fff" data-act="lgDelYes" data-id="'+l.id+'">'+T('Delete','Supprimer')+'</button><button class="btn b-ghost" data-act="closeSheet">'+T('Keep it','Garder')+'</button>')},
+ lgDelYes:el=>{S.longs=S.longs.filter(x=>x.id!==el.dataset.id);save();closeSheet();render();toast(T('Project deleted.','Projet supprimé.'))},
+ lgNew:()=>sheet('<h2>'+T('Measure it how?','Mesurer comment ?')+'</h2><button class="btn big" data-act="lgBook">📖 '+T('In pages','En pages')+'</button><button class="btn big" data-act="lg47Days">📅 '+T('In days (1 day = 4 sessions)','En jours (1 jour = 4 sessions)')+'</button><button class="btn big" data-act="lgOther">％ '+T('In percent','En pourcentage')+'</button>'),
+ lg47Days:()=>ask({title:T('Project name','Nom du projet'),onOk:n=>{n=String(n).trim();if(!n)return;ask({title:T('How many days?','Combien de jours ?'),sub:T('Each day = 4 sessions.','Chaque jour = 4 sessions.'),num:true,mic:false,value:'10',onOk:v=>{const d=Math.max(1,Math.round(Number(v))||10);S.longs.push({id:uid(),type:'days',name:n,target:d*4,unit:'sessions',cur:0});save();closeSheet();render()}})}}),
+ lg47S:el=>{const l=S.longs.find(x=>x.id===el.dataset.id);if(!l)return;const n=+el.dataset.v;if(n>0){lgBump(l.id,n);if(n===1)toast('✅ '+T('Session done','Session faite'))}else{l.cur=Math.max(0,l.cur+n);save();render()}},
+ st47Tick:el=>{const l=S.longs.find(x=>x.id===el.dataset.l),c=l&&(l.chunks||[]).find(x=>x.id===el.dataset.id);if(!c)return;c.done=!c.done;save();if(c.done){stars44(el);play('pling')}render()},
+ st47Del:el=>{const l=S.longs.find(x=>x.id===el.dataset.l);if(!l)return;l.chunks=(l.chunks||[]).filter(x=>x.id!==el.dataset.id);save();render()},
+ cl47Add:el=>{const l=S.longs.find(x=>x.id===el.dataset.id);if(!l)return;ask({title:'☑️ '+T('Checklist item','Élément de checklist'),sub:l.name,onOk:v=>{v=String(v).trim();if(!v)return;(l.cl=l.cl||[]).push({id:uid(),text:v,done:false});save();closeSheet();render()}})},
+ cl47Tick:el=>{const l=S.longs.find(x=>x.id===el.dataset.l),c=l&&(l.cl||[]).find(x=>x.id===el.dataset.id);if(!c)return;c.done=!c.done;save();if(c.done){stars44(el);play('pling')}render()},
+ cl47Del:el=>{const l=S.longs.find(x=>x.id===el.dataset.l);if(!l)return;l.cl=(l.cl||[]).filter(x=>x.id!==el.dataset.id);save();render()}});
+{const olc47=lcard;lcard=function(l){if(l.type!=='days')return olc47(l);const tot=l.target,c=l.cur,days=tot/4,dDone=Math.floor(c/4),rest=c%4,p=Math.min(100,Math.floor(c/tot*100)),id=' data-id="'+l.id+'"';
+ return '<div class="card stack"><div class="row" style="flex-wrap:nowrap"><h2 class="grow" style="margin:0">📅 '+esc(l.name)+'</h2><button class="icbtn" data-act="lgDel"'+id+' aria-label="Delete">'+ic('trash')+'</button></div><div class="bigstat">'+dDone+' / '+days+' '+T('days','jours')+'</div><div class="bar"><i style="width:'+p+'%"></i></div><div class="small muted">'+p+'% · '+c+' / '+tot+' sessions'+(rest?' · '+T('today’s day: ','journée en cours : ')+rest+'/4':'')+'</div>'+
+  '<div class="row"><button class="btn sm b-accent" data-act="lg47S"'+id+' data-v="1">+1 session</button><button class="btn sm" data-act="lg47S"'+id+' data-v="4">+1 '+T('day','jour')+'</button><button class="btn sm b-ghost" data-act="lg47S"'+id+' data-v="-1">−1</button></div></div>'}}
+const row47=(act,l,x,extra)=>'<div class="li" style="gap:8px;flex-wrap:nowrap;padding:4px 0"><button class="tickbtn '+(x.done?'on':'')+'" style="width:34px;height:34px;box-shadow:none;flex:none" data-act="'+act+'Tick" data-l="'+l.id+'" data-id="'+x.id+'" aria-pressed="'+!!x.done+'">'+ic('check')+'</button><div class="grow'+(x.done?' muted':'')+'" style="min-width:0'+(x.done?';text-decoration:line-through':'')+'">'+esc(x.text)+'</div>'+(extra||'')+'<button class="icbtn" style="box-shadow:none;width:32px;height:32px;flex:none" data-act="'+act+'Del" data-l="'+l.id+'" data-id="'+x.id+'" aria-label="Delete">✕</button></div>';
+chunkLine=function(l){const st=l.chunks||[],cl=l.cl||[],sd=st.filter(x=>x.done).length,cd=cl.filter(x=>x.done).length;
+ return (st.length?'<div class="lbl" style="margin:6px 0 0">'+T('Subtasks','Sous-tâches')+' · '+sd+'/'+st.length+'</div>'+st.map(x=>row47('st47',l,x,x.done?'':'<button class="icbtn" style="box-shadow:none;width:32px;height:32px;flex:none" data-act="chunkToday" data-id="'+l.id+'" data-c="'+x.id+'" aria-label="'+T('Today’s goal','Objectif du jour')+'">⭐</button>')).join(''):'')+
+  (cl.length?'<div class="lbl" style="margin:6px 0 0">☑️ '+T('Checklist','Checklist')+' · '+cd+'/'+cl.length+'</div>'+cl.map(x=>row47('cl47',l,x)).join(''):'')+
+  '<div class="row"><button class="btn sm" data-act="chunkAdd" data-id="'+l.id+'">'+ic('plus')+T('Subtask','Sous-tâche')+'</button><button class="btn sm" data-act="cl47Add" data-id="'+l.id+'">☑️ '+T('Checklist','Checklist')+'</button></div>'};
+{const och47=acts.chunkAdd;acts.chunkAdd=el=>{och47(el);const h=$('#sheetIn h2');if(h)h.textContent=T('New subtask','Nouvelle sous-tâche')}}
+
+
+/* -- v47: repeating tasks (once by default; daily, weekly on a day, monthly on a date) -- */
+const WD47=()=>T('Sun,Mon,Tue,Wed,Thu,Fri,Sat','dim,lun,mar,mer,jeu,ven,sam').split(',');
+const rpNext47=(r,from)=>{let k=addDays(from,1);for(let i=0;i<400;i++,k=addDays(k,1)){const d=new Date(k+'T12:00:00');if(r.k==='d')return k;if(r.k==='w'&&d.getDay()===r.wd)return k;if(r.k==='m'){const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();if(d.getDate()===Math.min(r.md,last))return k}}return k};
+const rpLbl47=r=>!r?'':r.k==='d'?T('every day','chaque jour'):r.k==='w'?T('every ','chaque ')+WD47()[r.wd]:T('every month on the ','chaque mois le ')+r.md;
+const fmtD47=k=>new Date(k+'T12:00:00').toLocaleDateString(loc(),{weekday:'short',day:'numeric',month:'short'});
+{const otb47=tlBlock;tlBlock=function(){const w=wrap41(otb47());
+ w.querySelectorAll('[data-act="tlSubAdd"]').forEach(b=>{const x=tlFind(b.dataset.id);if(x)b.insertAdjacentHTML('afterend','<button class="btn sm" data-act="rp47" data-id="'+x.id+'">🔁 '+(x.rep?rpLbl47(x.rep):T('Repeat','Répéter'))+'</button>')});
+ w.querySelectorAll('[data-act="tlOpen"]').forEach(b=>{const x=tlFind(b.dataset.id);if(!x||!x.rep)return;const m=b.querySelector('.small');const later=x.next&&x.next>rt();
+  if(m)m.insertAdjacentHTML('afterbegin','🔁 '+(later?T('back ','de retour ')+fmtD47(x.next):rpLbl47(x.rep))+' · ');if(later){const li=b.closest('.li');if(li){li.style.opacity='.45';const P=li.parentNode,nx=li.nextElementSibling,ex=nx&&nx.classList.contains('stack')?nx:null,imp=P.querySelector(':scope>.row:last-of-type');P.insertBefore(li,imp&&imp.querySelector('[data-act="tlImport"]')?imp:null);if(ex)li.after(ex)}}});
+ return w.innerHTML}}
+function rpSheet47(id){const x=tlFind(id);if(!x)return;const r=x.rep||null,c=(on,a,v,t)=>'<button class="chp '+(on?'on':'')+'" data-act="'+a+'" data-id="'+id+'" data-v="'+v+'">'+t+'</button>';
+ sheet('<h2>🔁 '+T('Repeat','Répéter')+'</h2><p class="small muted" style="margin:0 0 6px">'+esc(x.text)+'</p><div class="chips" style="display:flex;flex-wrap:wrap;gap:6px">'+c(!r,'rp47K','o',T('Once','Une fois'))+c(r&&r.k==='d','rp47K','d',T('Daily','Chaque jour'))+c(r&&r.k==='w','rp47K','w',T('Weekly','Chaque semaine'))+c(r&&r.k==='m','rp47K','m',T('Monthly','Chaque mois'))+'</div>'+
+  (r&&r.k==='w'?'<div class="lbl">'+T('On','Le')+'</div><div class="chips" style="display:flex;flex-wrap:wrap;gap:6px">'+[1,2,3,4,5,6,0].map(i=>c(r.wd===i,'rp47W',i,WD47()[i])).join('')+'</div>':'')+
+  (r&&r.k==='m'?'<div class="lbl">'+T('Day of the month','Jour du mois')+'</div><div class="row" style="flex-wrap:nowrap"><input type="number" id="rp47md" min="1" max="31" value="'+r.md+'" class="grow"><button class="btn" data-act="rp47M" data-id="'+id+'">'+T('Set','Valider')+'</button></div>':'')+
+  '<button class="btn b-mint" data-act="closeSheet">✅ '+T('Done','Terminé')+'</button>')}
+Object.assign(acts,{
+ rp47:el=>rpSheet47(el.dataset.id),
+ rp47K:el=>{const x=tlFind(el.dataset.id);if(!x)return;const v=el.dataset.v,now=new Date();if(v==='o'){delete x.rep;delete x.next}else x.rep={k:v,wd:x.rep&&x.rep.wd!=null?x.rep.wd:now.getDay(),md:x.rep&&x.rep.md?x.rep.md:now.getDate()};save();render();rpSheet47(x.id)},
+ rp47W:el=>{const x=tlFind(el.dataset.id);if(!x||!x.rep)return;x.rep.wd=+el.dataset.v;if(x.next)x.next=rpNext47(x.rep,addDays(rt(),-1));save();render();rpSheet47(x.id)},
+ rp47M:el=>{const x=tlFind(el.dataset.id);if(!x||!x.rep)return;x.rep.md=Math.max(1,Math.min(31,Math.round(+($('#rp47md')||{}).value||1)));if(x.next)x.next=rpNext47(x.rep,addDays(rt(),-1));save();render();rpSheet47(x.id)}});
+{const ott47=acts.tlTick;acts.tlTick=el=>{const x=tlFind(el.dataset.id);if(!(x&&x.rep&&!x.done))return ott47(el);
+ S.doneLog=S.doneLog||[];S.doneLog.unshift({id:uid(),t:'tl',text:x.text,ts:Date.now(),wk:weekStart(rt()),item:Object.assign(JSON.parse(JSON.stringify(x)),{done:true})});
+ D().tl=(D().tl||0)+1;(x.subs||[]).forEach(s=>s.done=false);x.next=rpNext47(x.rep,rt());save();reward('quest',{pts:10,extra:x.text});render();setTimeout(()=>toast('🔁 '+T('Back on ','De retour le ')+fmtD47(x.next)),1200)}}
+
+
+/* ===== v48: no microphone buttons; iPhone-safe MP3 playback (files ready before the tap) ===== */
+micBtn=function(){return ''};
+{const st=document.createElement('style');st.textContent='[data-act="voice"]{display:none!important}';document.head.appendChild(st)}
+try{MA.setAttribute('playsinline','');MA.preload='auto';MA.style.display='none';document.body.appendChild(MA)}catch(e){}
+const MURL48={};
+async function mPrep48(){for(const t of (S.music.tracks||[]).filter(x=>x.type==='file'&&!MURL48[x.id])){try{const r=await idbGet(t.id);if(!r)continue;let b=r instanceof Blob?r:new Blob([r.buf],{type:r.type||'audio/mpeg'});if(!b.type)b=new Blob([b],{type:'audio/mpeg'});if(b.size)MURL48[t.id]=URL.createObjectURL(b)}catch(e){}}}
+setTimeout(mPrep48,1500);
+{const omu48=V.music;V.music=function(){setTimeout(mPrep48,50);return omu48()}}
+const opt48=playTrack;playTrack=function(t,loop,lim){if(!t||t.type!=='file'||!MURL48[t.id]){setTimeout(mPrep48,300);return opt48(t,loop,lim)}
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ try{noise(false)}catch(e){}try{waStop()}catch(e){}
+ MA.pause();MA.__real=0;MA.muted=false;MA.volume=S.meta.vol==null?1:S.meta.vol;MA.src=MURL48[t.id];MA.loop=!!loop;
+ const p=MA.play();clearTimeout(mTimer);if(lim)mTimer=setTimeout(()=>MA.pause(),lim);
+ if(p&&p.then)p.then(()=>toast('▶ '+t.title)).catch(e=>{toast(T('Could not play: ','Lecture impossible : ')+(e&&e.name||''));opt48(t,loop,lim)})};
+{const oaf48=addFiles;addFiles=async function(inp){const n=(inp.files||[]).length;await oaf48(inp);await mPrep48();if(n)toast('🎵 '+n+' '+T('file(s) added','fichier(s) ajouté(s)'))}}
+
+
+/* ===== v49: restart the day from now — the morning routine starts again from the first step, in order ===== */
+{const owk49=wakeStart;wakeStart=function(){const d=S.days[rt()];if(!VD&&d&&d.restart!=null)return d.restart;return owk49()}}
+{const osc49=schedule;schedule=function(){osc49();const d=S.days[rt()];if(VD||!d||d.restart==null)return;const wk=(S.day||[]).find(x=>x.type==='wake');if(wk)SCH[wk.id]=d.restart}}
+function restartSheet49(){const n=hhmm(nowMin());sheet('<h2>🔄 '+T('Start my day from now?','Recommencer ma journée maintenant ?')+'</h2><p class="small muted" style="margin:0 0 8px">'+T('Your plan starts again from the first step at '+n+': breakfast, shower, vitamins and the rest, in order. Steps that no longer fit before bedtime are skipped. What you already ticked stays ticked.','Ton programme repart de la première étape à '+n+' : petit-déj, douche, vitamines et le reste, dans l’ordre. Ce qui ne tient plus avant le coucher est sauté. Ce qui est coché reste coché.')+'</p><button class="btn b-accent big" data-act="rs49Go">🔄 '+T('Start from ','Repartir de ')+n+'</button><button class="btn b-ghost" data-act="closeSheet">'+T('Not now','Pas maintenant')+'</button>')}
+Object.assign(acts,{
+ rs49:()=>restartSheet49(),
+ rs49Go:()=>{const d=D();d.restart=nowMin();save();closeSheet();syncAnch();render();toast('🌅 '+T('Fresh start. One step at a time.','Nouveau départ. Une étape à la fois.'))},
+ rs49Undo:()=>{const d=D();delete d.restart;save();syncAnch();render();toast(T('Back to the usual plan.','Retour au programme habituel.'))}});
+{const ohm49=V.home;V.home=function(){const w=wrap41(ohm49()),sp=w.querySelector('.strip');if(!sp||VD)return w.innerHTML;const d=Dg(),late=nowMin()>tmin(S.settings.times.checkin)+60&&nowMin()<tmin(S.settings.times.lights)-60;
+ if(d.restart!=null)sp.insertAdjacentHTML('afterend','<div class="row" style="margin-top:6px"><span class="small muted grow">🔄 '+T('Day restarted at ','Journée recommencée à ')+hhmm(d.restart)+'</span><button class="btn sm b-ghost" data-act="rs49Undo">↩️ '+T('Usual plan','Programme habituel')+'</button></div>');
+ else if(late)sp.insertAdjacentHTML('afterend','<button class="btn sm" style="margin-top:6px;width:100%" data-act="rs49">🔄 '+T('Start my day from now','Commencer ma journée maintenant')+'</button>');
+ return w.innerHTML}}
+/* after a long rest in the daytime, offer to restart the day */
+{const oru49=acts.rest44Up;acts.rest44Up=()=>{oru49();const d=Dg(),m=nowMin();if(d.restart==null&&m>tmin(S.settings.times.checkin)+60&&m<tmin(S.settings.times.lights)-60)setTimeout(restartSheet49,400)}}
 
 start();
 })();
